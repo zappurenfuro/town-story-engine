@@ -486,6 +486,14 @@ def soccer_ball(k):
         k.sphere(0.13, (0.6 * x, 0.6 * y, 0.65 + 0.6 * z), "#111827", rough=0.4)
 
 
+def laptop(k):
+    """A laptop whose screen faces +y (the camera side): grey base with keys in front, a lit blue screen with text bars."""
+    k.box((2.4, 1.5, 0.12), (0, 0.35, 0.06), "#9ca3af", bevel=0.04)
+    k.box((2.0, 0.8, 0.03), (0, 0.45, 0.13), "#374151", bevel=0.0)
+    k.box((2.4, 0.1, 1.6), (0, -0.7, 0.95), "#1f2937", bevel=0.04)
+    k.box((2.15, 0.05, 1.35), (0, -0.63, 0.95), "#0b1220", emit=0.4, bevel=0.0)
+
+
 def cereal_bowl(k):
     k.cyl(0.65, 0.5, (0, 0, 0.25), "#60a5fa", r2=0.8, sides=24, bevel=0.04)
     k.cyl(0.72, 0.06, (0, 0, 0.47), "#fef3c7", sides=24, bevel=0.0)                     # milk
@@ -718,7 +726,7 @@ def finish_ribbon(k):
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie bread black_card document curtains park_bench teddy sneakers memory_orb memory_jar pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
-    "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
+    "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl laptop wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "bassinet statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon").split()}
 
