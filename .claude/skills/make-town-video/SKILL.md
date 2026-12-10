@@ -8,6 +8,22 @@ description: Make a finished vertical "In this town..." Roblox-style story Short
 The user talks; you do the work. Keep them posted in short, friendly lines ("Writing the script...", "Now drawing
 the video, this part takes a while"). Never show them JSON or code unless they ask.
 
+## Work from the engine folder, and the rules learned the hard way
+
+Every command below runs from the engine folder (the one holding `make_video.py`; on the owner's PC
+`C:\Users\USER\Downloads\TownStoryEngine`). Read its `CLAUDE.md` "Hard rules" before staging. Short version:
+- `python make_video.py check <name>` must print `0 problem(s)`: it catches people not facing each other (FACE), a named
+  object/place/seat that is never framed (NOUN/PICTURE), staring at the lens (STARE), walking away from camera (BACK).
+  A waiver (`"not_shown": {"word": "why"}`) is for idioms only and is printed to the user.
+- Camera `az` is relative to the subject's facing unless `world_az: true`; use `world_az` for lens-square shots.
+- Doors/curtains must sit ON a real wall (dining_room back wall: door at x -17.9, curtains at the window x 11, z +1.8).
+  Never leave a door or curtain floating mid-room. +x is screen-LEFT.
+- Floating text: beat `"signs"` (`over` an actor follows him; `name` lets a shot frame `prop:<name>`; `sfx: false` = silent).
+  Keep panels small (size ~0.7) and put the tag in every shot's framing targets.
+- Speed: `python make_video.py final <name> [--segs 4,5] --music-db 12`: 8 samples, 3 jobs, GPU grade + captions + NVENC in
+  one pass, only the listed beats re-render. Never raise `--jobs` above 3 (slower on the 8 GB card).
+- ALWAYS look at frames of the changed beats before sending (ffmpeg contact strips); a clean `check` is not enough.
+
 ## 0. Ready?
 
 If `settings.json` is missing or a command says something isn't installed, use the `setup` skill first.
