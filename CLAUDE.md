@@ -95,3 +95,8 @@ be looked at (not just the check) before a final render.
 
 Tempo: `settings.json` voice.tempo (1.2 = the viral voice speed) speeds the narration after ElevenLabs.
 My staging script for the Memory Payments video: `my-notes/memory_payments_make_plan.py`.
+
+## Render only what changed (user rule 2026-12-10)
+While fixing, never re-render the whole clip: `python bounce/tools/story_render.py bounce/clips/<clip> --res 540x960 --samples 8 --jobs 4 --music-db 12 --segs 20,21`
+(comma list of beat numbers) and review just those frames. Run the full 1080x1920 final ONCE, at the end. Note: a preview render
+overwrites that beat's segs in the clip folder, so a final after previews re-renders every beat it touched.
