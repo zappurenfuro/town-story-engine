@@ -55,23 +55,23 @@ put("l1", t0, l1)
 t_cut = t0 + len(l1) / SR
 
 # ---- phase 2: the grab (rustle, chair, startle, hand clamps over mouth, muffled struggle)
-t = t_cut + 0.55
+t = t_cut - 0.03                                       # the hand lands as the word is cut: no gap, "kil-" runs straight into "-mmhh"
 put("rustle", t, fade(level(hp(trim(load(TK + "rustle.mp3")), 60), -26), 0.005, 0.15), 0)
-put("chair", t + 0.12, fade(level(trim(load(TK + "chair.mp3")), -27), 0.01, 0.15), 0)
-st_ = voice(load(TK + "startle_0.mp3"), -22)
-put("startle", t + 0.30, fade(st_, 0.005, 0.03) * 1.0)
-t += 0.62
-put("handcover", t, fade(level(trim(load(TK + "handcover.mp3")), -28), 0.002, 0.1))
-m1 = muffle(voice(load(TK + "mm_1.mp3"), -20), 1.0); m1 = fade(m1, 0.02, 0.2)
-put("mm1", t + 0.12, level(m1, -19))
-t_m1_end = t + 0.12 + len(m1) / SR
+put("chair", t + 0.10, fade(level(trim(load(TK + "chair.mp3")), -27), 0.01, 0.15), 0)
+put("handcover", t + 0.02, fade(level(trim(load(TK + "handcover.mp3")), -28), 0.002, 0.1))
+st_ = muffle(voice(load(TK + "startle_0.mp3"), -21), 0.85)
+put("startle", t + 0.05, fade(st_, 0.004, 0.02))
+m1 = muffle(voice(load(TK + "mm_1.mp3"), -20), 1.0); m1 = fade(m1, 0.01, 0.2)
+t_m1 = t + 0.05 + len(st_) / SR - 0.03
+put("mm1", t_m1, level(m1, -19))
+t_m1_end = t_m1 + len(m1) / SR
 m0 = muffle(voice(load(TK + "mm_0.mp3", 1.1), -22), 1.15)[: int(1.5 * SR)]; m0 = fade(m0, 0.03, 1.0)   # the struggle runs out of strength
 put("mm0", t_m1_end + 0.12, level(m0, -25))
 t_struggle_end = t_m1_end + 0.12 + len(m0) / SR
 nas = fade(level(lp(trim(load(TK + "nasal.mp3")), 3500), -33), 0.4, 0.8)
-put("nasal", t + 0.3, nas)
-put("cloth_a", t + 0.9, fade(level(load("assets/sfx/cloth_1.wav"), -30), 0.01, 0.1))
-put("cloth_b", t + 2.3, fade(level(load("assets/sfx/cloth_3.wav"), -31), 0.01, 0.1))
+put("nasal", t + 0.2, nas)
+put("cloth_a", t + 0.7, fade(level(load("assets/sfx/cloth_1.wav"), -30), 0.01, 0.1))
+put("cloth_b", t + 2.1, fade(level(load("assets/sfx/cloth_3.wav"), -31), 0.01, 0.1))
 
 # ---- phase 3: ~1 s of silence with shaky breathing, a fabric movement, the desperate inhale
 t = t_struggle_end + 0.15
