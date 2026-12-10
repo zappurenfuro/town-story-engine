@@ -66,7 +66,61 @@ def _one(job):
     cv2.imwrite(dst, (out[..., ::-1] * 255 + 0.5).astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 1])
 
 
+def grade_torch(rgb, p, dev):
+    """Same maths as grade() on the GPU (PyTorch CUDA). rgb: float32 tensor HxWx3 in 0..1 on `dev`."""
+    import torch
+    import torch.nn.functional as F
+    x = rgb
+    w = torch.tensor([0.2126, 0.7152, 0.0722], dtype=torch.float32, device=dev)
+    L = x @ w
+    sig = p["clarity_sigma"] * x.shape[1]
+    r = int(4 * sig + 0.5)                                     # cv2 kernel size for sigma: ~ 8*sigma + 1
+    k = torch.exp(-0.5 * (torch.arange(-r, r + 1, device=dev, dtype=torch.float32) / sig) ** 2)
+    k = k / k.sum()
+    Lb = L[None, None]
+    Lb = F.conv2d(F.pad(Lb, (r, r, 0, 0), mode="reflect"), k.view(1, 1, 1, -1))
+    Lb = F.conv2d(F.pad(Lb, (0, 0, r, r), mode="reflect"), k.view(1, 1, -1, 1))[0, 0]
+    Ln = torch.clamp(L + p["clarity"] * (L - Lb) * (1 - torch.abs(2 * L - 1)), 0, 1)
+    x = x * ((Ln + 1e-4) / (L + 1e-4))[..., None]
+    s = x * x * (3 - 2 * x)
+    x = x + p["contrast"] * (s - x)
+    x = (x - p["black"]) / (1 - p["black"])
+    x = torch.clamp(x, 0, 1) ** p.get("gamma", 1.0)
+    L = (x @ w)[..., None]
+    mx, mn = x.max(2, keepdim=True).values, x.min(2, keepdim=True).values
+    sat = (mx - mn) / (mx + 1e-4)
+    green = torch.clamp((x[..., 1:2] - torch.maximum(x[..., 0:1], x[..., 2:3])) * 4, 0, 1)
+    kk = p["sat"] * (1 + p["vibrance"] * 4 * sat * (1 - sat)) - p["green_damp"] * green
+    x = L + (x - L) * kk
+    x = torch.cat([x[..., 0:1] + p["green_warm"] * green * x[..., 1:2], x[..., 1:3]], 2)
+    r_, g_, b_ = x[..., 0], x[..., 1], x[..., 2]
+    sky = torch.clamp((b_ - torch.maximum(r_, g_)) * 5, 0, 1)
+    wm = p["warm"] * (1 - sky) * torch.clamp(L[..., 0] * 2, 0, 1)
+    sh = p["shadow_cool"] * torch.clamp(1 - L[..., 0] * 3, 0, 1)
+    return torch.clamp(torch.stack([r_ * (1 + wm), g_, b_ * (1 - wm) + sh], 2), 0, 1)
+
+
+def _gpu_files(pairs, preset):
+    import torch
+    dev = torch.device("cuda")
+    def load(job):
+        return cv2.imread(job[0], cv2.IMREAD_COLOR)
+    with ThreadPoolExecutor(4) as ex:                          # decode/encode PNGs on CPU threads, maths on the GPU
+        for (src, dst), im in zip(pairs, ex.map(load, pairs)):
+            x = torch.from_numpy(im[..., ::-1].copy()).to(dev).float() / 255
+            out = grade_torch(x, PRESETS[preset], dev)
+            arr = (out.flip(2) * 255 + 0.5).to(torch.uint8).cpu().numpy()
+            ex.submit(cv2.imwrite, dst, arr, [cv2.IMWRITE_PNG_COMPRESSION, 1])
+    # (the executor's exit waits for the pending writes)
+
+
 def grade_files(pairs, preset="vivid", jobs=None):
+    try:
+        import torch
+        if torch.cuda.is_available():
+            return _gpu_files(pairs, preset)
+    except Exception as e:                                     # shortcut: any GPU trouble falls back to the CPU grade
+        print("GPU grade unavailable (%s): using the CPU" % e)
     # threads, not processes: numpy/cv2 release the GIL, and this is safe to call from any script on Windows
     with ThreadPoolExecutor(jobs or max(1, (os.cpu_count() or 2) - 1)) as ex:
         list(ex.map(_one, [(s, d, preset) for s, d in pairs]))

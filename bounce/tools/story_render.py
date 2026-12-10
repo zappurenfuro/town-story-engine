@@ -103,7 +103,18 @@ for i, (name, t0, t1, set_name, fn) in enumerate(story.SEGMENTS):
             sfx.append([round(base + e["t"], 3), e["name"], e.get("gain", 1.0), e.get("dur")])
 if args.grade != "none":
     import grade
-    grade.grade_files(pairs, args.grade)
+    # graded frames are cached per segment (<segdir>/<i>/graded_<preset>/): a re-render of a few beats only re-grades those
+    todo, cached = [], []
+    for s, d in pairs:
+        c = os.path.join(os.path.dirname(os.path.dirname(s)), "graded_" + args.grade, os.path.basename(s))
+        if not (os.path.exists(c) and os.path.getmtime(c) >= os.path.getmtime(s)):
+            os.makedirs(os.path.dirname(c), exist_ok=True)
+            todo.append((s, c))
+        cached.append((c, d))
+    grade.grade_files(todo, args.grade)
+    from concurrent.futures import ThreadPoolExecutor as _TP
+    with _TP(8) as ex:
+        list(ex.map(lambda cd: shutil.copyfile(*cd), cached))       # copies, because captions are burnt into them in place
 else:
     for s, d in pairs:
         shutil.copyfile(s, d)

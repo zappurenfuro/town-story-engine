@@ -86,6 +86,8 @@ B[31]["shots"] = [dict(on="mom", size="medium", height="chest", az=0, world_az=T
 for i in range(15, 22):          # the paper must be in frame with Noah (two-shot with the paper prop)
     nm = [pr["name"] for pr in B[i]["props"] if pr["prop"] == "document"][0]
     B[i]["shots"] = [dict(on=["noah", "prop:" + nm], size="medium", height="chest", az=0, world_az=True, at=0)]
+B[25]["shots"] = [dict(on=["noah", "dad"], size="medium", height="chest", az=0, world_az=True, at=0),
+                  dict(on=["dad", "prop:door"], size="medium", height="chest", az=0, world_az=True, at="w2")]
 for i in (22, 23):
     B[i]["shots"] = [dict(on="noah", size="close", height="chest", az=0, at=0)]
 for i in (1, 2):

@@ -189,6 +189,10 @@ def cmd_check(a):
 
 def _render(a, extra):
     d = clip_dir(a.name)
+    if getattr(a, "segs", None):
+        extra = extra + ["--segs", a.segs]
+    if getattr(a, "music_db", None):
+        extra = extra + ["--music-db", a.music_db]
     subprocess.run([sys.executable, os.path.join(B, "tools", "story_render.py"), d] + extra, check=True)
 
 
@@ -210,7 +214,7 @@ def cmd_demo(a):
     if a.final:
         _render(a, ["--res", "1080x1920", "--samples", "24", "--quality", "final", "--jobs", a.jobs])
     else:
-        _render(a, ["--res", "540x960", "--samples", "8", "--jobs", "4"])
+        _render(a, ["--res", "540x960", "--samples", "8", "--jobs", "3", "--segdir", "segs_preview"])
     print()
     print("YOUR TEST VIDEO IS READY: " + os.path.join(d, "out.mp4"))
 
@@ -237,6 +241,8 @@ def main():
     ap.add_argument("--text")
     ap.add_argument("--target", type=float, default=89.0)
     ap.add_argument("--jobs", default=None)
+    ap.add_argument("--segs", default=None, help="preview/final: only these beats, e.g. 4,5,12 (re-render just what changed)")
+    ap.add_argument("--music-db", default=None, help="preview/final: music bed level under the voice (dB, higher = quieter)")
     ap.add_argument("--redo", action="store_true", help="voice: make a new voice even if one exists")
     ap.add_argument("--final", action="store_true", help="demo: full quality 1080x1920")
     a = ap.parse_args()
@@ -257,10 +263,10 @@ def main():
     elif a.cmd == "check":
         cmd_check(a)
     elif a.cmd == "preview":
-        _render(a, ["--res", "540x960", "--samples", "8", "--jobs", "4"])
+        _render(a, ["--res", "540x960", "--samples", "8", "--jobs", "3", "--segdir", "segs_preview"])
         subprocess.run([sys.executable, os.path.join(B, "tools", "frame_qc.py"), clip_dir(a.name)])
     elif a.cmd == "final":
-        _render(a, ["--res", "1080x1920", "--samples", "24", "--quality", "final", "--jobs", a.jobs])
+        _render(a, ["--res", "1080x1920", "--samples", "8", "--quality", "final", "--jobs", a.jobs, "--segdir", "segs_final"])
     elif a.cmd == "dub":
         cmd_dub(a)
     elif a.cmd == "post":

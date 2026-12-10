@@ -96,7 +96,13 @@ be looked at (not just the check) before a final render.
 Tempo: `settings.json` voice.tempo (1.2 = the viral voice speed) speeds the narration after ElevenLabs.
 My staging script for the Memory Payments video: `my-notes/memory_payments_make_plan.py`.
 
-## Render only what changed (user rule 2026-12-10)
-While fixing, never re-render the whole clip: `python bounce/tools/story_render.py bounce/clips/<clip> --res 540x960 --samples 8 --jobs 4 --music-db 12 --segs 20,21`
-(comma list of beat numbers) and review just those frames. Run the full 1080x1920 final ONCE, at the end. Note: a preview render
-overwrites that beat's segs in the clip folder, so a final after previews re-renders every beat it touched.
+## Render fast, and only what changed (user rule 2026-12-10: "as fast as possible")
+- `python make_video.py preview <clip> [--segs 4,5]` renders into `segs_preview/`; `python make_video.py final <clip> [--segs 4,5] [--music-db 12]`
+  renders into `segs_final/` at 8 samples (matched 24 samples on a side-by-side frame; EEVEE TAA + blur hides the difference).
+  A re-run with `--segs` re-renders only those beats; the rest of the final is reused from `segs_final/` and the graded frames
+  from `segs_final/<i>/graded_vivid/`. Previews never overwrite finals.
+- Measured on the RTX 4060 (8 GB): 3 parallel jobs is best (0.29 s/frame); 4+ jobs collapses (0.9-1.1 s/frame). 24 -> 8 samples
+  is 2x per frame. Startup is ~5 s per beat.
+- Whole 32-beat story, 66 s: 18.7 min total with the old post (render 6.5 min, grade 2.5, captions 8.3 (now 0.6, threaded), encode 1.3).
+- Grading runs on the GPU (PyTorch CUDA, `grade.grade_torch`, max diff 0.0002 of a level vs the numpy version).
+- Timing lines `[time] ...` print per phase; `my-notes/bench_render.py <clip> <seg>` times sample/quality variants.
