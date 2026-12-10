@@ -417,6 +417,20 @@ inside a wall or counter). Then:
   duration and an audio stream.
 - You cannot hear the audio: say so, and list what was placed.
 
+
+### Rule: nothing may clip or overlap (2026-12-11, from the Content Creator story)
+A frame with objects passing through each other reads as broken even when `check` was clean. Before staging, and in the review of every
+render, look for:
+- **Prop on the set's own decor.** The dining table already carries plates, a ham, pies and candles. A laptop/bowl/lamp placed `on`
+  `dining_table` lands in them. For a clear table top use the set `dining_room_desk` (and its seats `chair1-5`); otherwise move the
+  prop into a measured gap.
+- **Body in furniture or a prop.** A character must not stand inside a desk, bed, bassinet or door (the bedroom `desk` is x 8.7..11.6,
+  y -0.5..5.3). Stand them clear; sitters are placed ON their chair (`[chair_x, -10, 0]`), not walked there, so no frame shows legs floating mid-sit.
+- **Two props / two signs overlapping**, a sign inside a hat or head, a laptop in front of its own user.
+- `check` now prints `CLIP: <actor> overlaps <prop/furniture>` and `CLIP: <prop> overlaps <prop/decor>` (shot_check `_solid_clip_problems`; decor boxes
+  in `shot_check.DECOR`). Fix every one. It cannot see camera-angle overlaps (a head behind a monitor): look at the frames.
+- When you add a set with table decor or furniture, add its boxes to `propinfo.SURFACES` and `shot_check.DECOR`.
+
 ## 6. Assets added for this pipeline
 
 | path | what |

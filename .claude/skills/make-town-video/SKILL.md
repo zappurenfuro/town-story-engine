@@ -22,6 +22,8 @@ Every command below runs from the engine folder (the one holding `make_video.py`
   Keep panels small (size ~0.7) and put the tag in every shot's framing targets.
 - Speed: `python make_video.py final <name> [--segs 4,5] --music-db 12`: 8 samples, 3 jobs, GPU grade + captions + NVENC in
   one pass, only the listed beats re-render. Never raise `--jobs` above 3 (slower on the 8 GB card).
+- Nothing may clip or overlap: `check` prints `CLIP:` for bodies in props/furniture and props on set decor; use set `dining_room_desk` for a laptop
+  on the table; sitters start on their chair; never stand someone inside a desk/bed. See CLAUDE.md "nothing may clip".
 - ALWAYS look at frames of the changed beats before sending (ffmpeg contact strips); a clean `check` is not enough.
 
 ## 0. Ready?

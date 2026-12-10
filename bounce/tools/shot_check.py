@@ -181,6 +181,44 @@ def _shot_problems(S, t, cam, subj, others):
     return out
 
 
+DECOR = {"dining_room_desk": [("candle", [-7.625, -6.125, 3.06], [-7.375, -5.875, 4.7]), ("candle", [7.375, -6.125, 3.06], [7.625, -5.875, 4.7])],
+         "dining_room": [("ham", [-1.4, -7.4, 3.06], [1.4, -4.6, 4.5]), ("dish", [-5.9, -6.9, 3.06], [-4.1, -5.1, 3.4]), ("dish", [-3.4, -6.9, 3.06], [-1.6, -5.1, 3.4]),
+                         ("dish", [1.7, -6.9, 3.06], [3.5, -5.1, 3.4]), ("dish", [4.1, -6.9, 3.06], [5.9, -5.1, 3.4]), ("candle", [-7.625, -6.125, 3.06], [-7.375, -5.875, 4.7]), ("candle", [7.375, -6.125, 3.06], [7.625, -5.875, 4.7])]}
+
+
+def _solid_clip_problems(S, fps=4):
+    """RULE CLIP (props): a character's body must not pass through a placed prop or a piece of furniture, and two placed
+    props (or a prop and the set's own table decor, e.g. the candles) must not overlap. Held items and seats are exempt."""
+    import propinfo
+    out, worst = [], {}
+    sname = getattr(S, "set", None) or ""
+    furn = [(n, [x0, y0, 0.0], [x1, y1, z]) for n, (x0, y0, x1, y1, z) in propinfo.SURFACES.get(sname, {}).items() if "bed" not in n and "table" not in n]
+    n = max(1, int(S.duration * fps))
+    for i in range(n):
+        t = i / fps
+        boxes = [(nm, lo, hi) for nm, lo, hi in _prop_boxes(S, t)] + furn
+        for a in S.actors:
+            if getattr(a, "extra", False) or not a.visible_at(t):
+                continue
+            bb = a.bounds(t, hair=0.0)
+            lo, hi = [v + 0.4 for v in bb["min"]], [v - 0.4 for v in bb["max"]]
+            for nm, plo, phi in boxes:
+                ov = min(min(hi[q], phi[q]) - max(lo[q], plo[q]) for q in range(3))
+                if ov > 0.3 and ov > worst.get((a.name, nm), (0, 0))[1]:
+                    worst[(a.name, nm)] = (t, ov)
+    t0 = 0.0
+    pb = _prop_boxes(S, t0)
+    if pb or DECOR.get(sname):
+        for ai, (n1, l1, h1) in enumerate(pb):
+            for n2, l2, h2 in pb[ai + 1:] + DECOR.get(sname, []):
+                ov = min(min(h1[q], h2[q]) - max(l1[q], l2[q]) for q in range(3))
+                if ov > 0.05:
+                    worst[(n1, n2)] = (0.0, ov)
+    for (a, c), (t, ov) in worst.items():
+        out.append("CLIP: %s overlaps %s at %.2fs (%.2f studs)" % (a, c, t, ov))
+    return out
+
+
 def _face_problems(S, fps=4, near=14.0, limit=55.0):
     """RULE FACE: two standing people close together must look at each other (a conversation where both stare past
     each other is the classic bug). Flags a pair when either one is turned > `limit` deg off the other for 0.75 s+."""
@@ -273,7 +311,7 @@ def _stare_problems(S, near=14.0):
 
 def check(S, fps=12):
     S.prepare()
-    msgs = list(_face_problems(S)) + list(_stare_problems(S))
+    msgs = list(_face_problems(S)) + list(_stare_problems(S)) + list(_solid_clip_problems(S))
     cuts = sorted(S.cuts, key=lambda c: c[0])
     cast = [a for a in S.actors if not getattr(a, "extra", False)]
     for k, (t0, cam) in enumerate(cuts):

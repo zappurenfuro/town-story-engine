@@ -58,8 +58,8 @@ beat(8, "dining_room", {"jax": P(0), "tess": P(-9, 2.5), "ivy": P(9, 2.5)},
      [d("jax", "sit", 0, on="chair3"), d("tess", "hold", 0, item="camera", until=9), d("ivy", "hold", 0, item="phone", until=9), d("jax", "face", 0, face="joy"),
       d("tess", "face", 0, face="happy"), d("ivy", "face", 0, face="happy")], life=[0, 0], props=LAP(0),
      signs=[sg("PRODUCTION TEAM", pos=[0, -3.0, 8.8], color=BLUE, size=0.5, name="s_team", show="w4")], no_autoface=True, lens_ok=True, not_shown={"expects": "his imagination: the crew", "entire": "idiom"})
-beat(9, "dining_room", {"jax": P(0)}, [d("jax", "sit", 0, on="chair3"), d("jax", "eat", "w5", item="cereal_bowl", until=9), d("jax", "face", 0, face="blank")], life=[0, 0], props=LAP(0),
-     not_shown={"instead": "idiom", "alone": "he is the only one", "man": "jax"})
+beat(9, "dining_room", {"jax": P(0)}, [d("jax", "sit", 0, on="chair3"), d("jax", "hold", 0, item="cereal_bowl", until=9), d("jax", "eat", "w5", item="cereal_bowl", until=9), d("jax", "face", 0, face="blank")], life=[0, 0], props=LAP(0),
+     not_shown={"cereal": "the held cereal bowl he eats from", "instead": "idiom", "alone": "he is the only one", "man": "jax"})
 beat(10, "dining_room", {"jax": P(0)}, [d("jax", "sit", 0, on="chair3"), d("jax", "face", 0, face="smug")], life=[0, 0], props=LAP(0),
      signs=[SCR(0, "> make a story", show="w5", sfx="ui_pop"), sg("AI AGENT", pos=[0, -3.0, 8.6], color=BLUE, size=0.5, name="s_ai", show="w7")],
      not_shown={"types": "the command text on screen", "single": "idiom", "into": "idiom"})
@@ -79,7 +79,7 @@ beat(14, "baseplate", {"jax": P(0)}, [d("jax", "face", 0, face="joy"), d("jax", 
 # ---- Ethan tries it (15-20)
 beat(15, "dining_room", {"ethan": P(-4)}, [d("ethan", "sit", 0, on="chair2"), d("ethan", "face", 0, face="smug")], life=[0, 0], props=LAP(-4),
      signs=[SCR(-4, "> make a story", show=0.0)], not_shown={"decides": "idiom", "try": "idiom", "himself": "idiom"})
-beat(16, "bedroom", {"ethan": [9.5, 2.5, 0]}, [d("ethan", "face", 0, face="joy"), d("ethan", "hold", 0, item="phone", until=9)], life=[0, 0],
+beat(16, "bedroom", {"ethan": [1.0, 1.5, 0]}, [d("ethan", "face", 0, face="joy"), d("ethan", "hold", 0, item="phone", until=9)], life=[0, 0],
      signs=[sg("UPLOADED!", over="ethan", color=GREEN, size=0.6, z=7.2, name="s_up", show="w4", sfx="ui_confirm"), sg("1 view", over="ethan", color=GOLD, size=0.5, z=8.7, name="s_1", show="w6")],
      not_shown={"morning": "the sunny room", "first": "idiom", "story": "the UPLOADED sign"})
 beat(17, "dining_room", {"ethan": P(-4)}, [d("ethan", "sit", 0, on="chair2"), d("ethan", "face", 0, face="worried")], life=[0, 0], props=LAP(-4),
@@ -149,6 +149,12 @@ for b in B:
         if s["name"] == "s_cta": s["size"] = 1.0
         if s["name"] == "s_cta2": s["size"] = 0.6
         if s["name"] == "s_want": s["size"] = 0.7
+for i, b in enumerate(B):
+    if any(pr.get("name") == "laptop" for pr in b.get("props", [])):
+        b["set"] = "dining_room_desk"
+        for w in b["place"]:
+            if any(x.get("do") == "sit" and x.get("who") == w for x in b["do"]):
+                b["place"][w] = [-4 if w == "ethan" else 0, -10.0, 0]
 assert len(B) == len(T), (len(B), len(T))
 p["beats"] = B
 json.dump(p, open(clip + "/plan.json", "w", encoding="utf8"), indent=1)
