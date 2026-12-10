@@ -500,9 +500,8 @@ def noun_shots(b):
             k = widx(noun)
             if k is None:
                 continue
-            seat = propinfo.seat(b.get("set", "baseplate"), d["on"], b.get("props", []))
-            if not any(isinstance(s.get("on"), dict) and abs(s["on"]["x"] - seat["x"]) < 0.1 for s in shots):
-                shots.append(dict(on=dict(x=seat["x"], y=seat["y"], yaw=0), size="wide", height="high", az=30,
+            if not any(s.get("seat_shot") for s in shots):      # frame the SITTER wide, from the side: the seat is under her
+                shots.append(dict(on=d["who"], size="wide", height="chest", az=25, world_az=True,
                                   at="w%d" % max(0, k - 1), seat_shot=True))
 
 

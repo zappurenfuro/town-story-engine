@@ -68,11 +68,12 @@ beat(18, C, {"leo": [-2.5, 0.5, 0], "baker": [3.5, 0.5, 0]},
 beat(19, C, {"leo": [-2.5, 0.5, 0], "baker": [3.5, 0.5, 0]},
      [d("leo", "give", "w2", to="baker", item="ticket"), d("leo", "face", "w2", face="sad")],
      sfx=[["sparkle", "w5", 0.7]], life=[0, 0])
-beat(20, "park", {"mom": [-6, -4.6, 0]},
-     [d("mom", "sit", "w3", on="bench2"), d("mom", "face", "w4", face="cry")], life=[1, 0])
-beat(21, "park", {"leo": [-20, 0.5, -90], "mom": [-6, -4.6, 0]},
-     [d("mom", "sit", 0, on="bench2"), d("mom", "face", 0, face="cry"),
-      d("leo", "walk", 0, to=[-9, 0.5]), d("leo", "face", "w3", face="worried")], life=[1, 0])
+beat(20, "park", {"mom": [2, -4.6, 0]},
+     [d("mom", "sit", 0, on="bench5"), d("mom", "face", "w3", face="cry")], life=[1, 0],
+     props=[dict(prop="park_bench", name="bench", pos=[2, -4.6, 0], yaw=0)])
+beat(21, "park", {"leo": [-14, 0.5, -90], "mom": [2, -4.6, 0]},
+     [d("mom", "sit", 0, on="bench5"), d("mom", "face", 0, face="cry"),
+      d("leo", "walk", 0, to=[-6, 0.5]), d("leo", "face", "w3", face="worried")], life=[1, 0])
 beat(22, "park", {"leo": [-6, 2.9, 0], "mom": [-6, 0.0, 0]},
      [d("mom", "face", 0, face="teary"), d("mom", "hug", "w1", to="leo", until="w3")], life=[0, 0], no_autoface=True)
 beat(23, "park", {"leo": [-9, 0.5, 0], "mom": [-3, 0.5, 0]},
@@ -92,9 +93,13 @@ for i, b in enumerate(B):
     who = [w for w in b["place"]]
     n = len(b["text"].split())
     sh = []
-    for k, w in enumerate(who):
-        at = 0 if k == 0 else "w%d" % max(1, n // 2)
-        sh.append(dict(on=w, size="medium" if k == 0 else "close", height="chest", az=0, at=at))
+    if len(who) == 2:                       # RULE: a pair opens on a two-shot, then 3/4 singles (world az: the turn shows)
+        sh.append(dict(on=who, size="medium", height="chest", az=0, world_az=True, at=0))
+        sh.append(dict(on=who[0], size="medium", height="chest", az=0, world_az=True, at="w%d" % max(1, n // 3)))
+        sh.append(dict(on=who[1], size="medium", height="chest", az=0, world_az=True, at="w%d" % max(2, 2 * n // 3)))
+    else:
+        for k, w in enumerate(who):
+            sh.append(dict(on=w, size="medium", height="chest", az=0, at=0))
     b["shots"] = sh
 B[0]["shots"] = [dict(on="dad", size="wide", height="chest", az=0, at=0, follow=True),
                  dict(on="baker", size="medium", height="chest", az=0, at="w3")]
@@ -106,7 +111,8 @@ B[14]["shots"] = [dict(on="leo", size="wide", height="chest", az=40, at=0, follo
 B[21]["shots"] = [dict(on="leo", size="medium", height="chest", az=60, at=0, follow=True),
                   dict(on="mom", size="medium", height="chest", az=0, at="w3")]
 B[22]["shots"] = [dict(on="mom", size="medium", height="chest", az=0, at=0)]
-B[15]["shots"] = [dict(on="leo", size="medium", height="chest", az=0, at=0), dict(on="leo", size="close", height="chest", az=0, at="w3")]
+B[15]["shots"] = [dict(on=["leo", "baker"], size="medium", height="chest", az=0, world_az=True, at=0),
+                  dict(on="leo", size="close", height="chest", az=0, world_az=True, at="w3")]
 B[7]["shots"] = [dict(on="baker", size="medium", height="chest", az=0, at=0),
                  dict(on=["baker", "prop:jar"], size="medium", height="chest", az=0, at="w6")]
 
@@ -141,15 +147,16 @@ for i, b in enumerate(B):
 B[0]["shots"] = [dict(on="dad", size="medium", height="chest", az=35, at=0, follow=True),
                  dict(on="baker", size="medium", height="chest", az=0, at="w3")]
 # mom on the bench: hands to face instead of the bouncy arms-out sit
-B[20]["do"].append(d("mom", "pose", "w6", pose="hands_on_face", face="cry"))
+B[20]["do"].append(d("mom", "pose", "w4", pose="hands_on_face", face="cry"))
 B[21]["do"].append(d("mom", "pose", "w1", pose="hands_on_face", face="cry"))
+B[21].setdefault("props", []).append(dict(prop="park_bench", name="seat", pos=[2, -4.6, 0], yaw=0))
 
 # ---- QA pass 3
 B[7]["shots"] = [dict(on="baker", size="medium", height="chest", az=0, at=0),
                  dict(on="baker", size="medium", height="chest", az=30, at="w4"),
                  dict(on=["baker", "prop:jar"], size="wide", height="chest", az=-20, at="w8")]
 B[7]["do"].append(d("baker", "wave", "w3"))
-B[20]["shots"] = [dict(on="mom", size="wide", height="chest", az=20, at=0), dict(on="mom", size="medium", height="chest", az=0, at="w5")]
+B[20]["shots"] = [dict(on="mom", size="wide", height="chest", az=25, world_az=True, at=0)]
 B[26]["shots"] = [dict(on="mom", size="medium", height="chest", az=0, at=0, world_az=True)]
 B[26]["place"]["leo"] = [-7.5, 0.5, 0]
 for pr in B[26]["props"]:
@@ -160,6 +167,9 @@ B[5]["shots"] = [dict(on="prop:shoes", size="wide", height="high", az=0, at=0),
                  dict(on="leo", size="wide", height="chest", az=35, at="w5", follow=True, pose_at="w7")]
 B[6]["shots"] = [dict(on="leo", size="medium", height="chest", az=0, at=0)]
 B[6]["place"]["leo"] = [-1.5, 0.5, 20]
+for i in (3, 19):                          # a hand-over reads in profile (the give verb turns both to face each other)
+    for s in B[i]["shots"]:
+        s["side"] = True
 assert len(B) == len(T), (len(B), len(T))
 p["beats"] = B
 json.dump(p, open(clip + "/plan.json", "w", encoding="utf8"), indent=1)

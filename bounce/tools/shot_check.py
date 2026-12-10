@@ -218,9 +218,36 @@ def _face_problems(S, fps=4, near=14.0, limit=55.0):
     return out
 
 
+def _stare_problems(S, near=14.0):
+    """RULE STARE: a single shot of a person who is turned < 20 deg from the lens while someone stands next to them
+    off-screen reads as 'looking at the camera, not at each other'. Open on a two-shot or use a 3/4 view (world_az)."""
+    out = []
+    cuts = sorted(S.cuts, key=lambda c: c[0])
+    cast = [a for a in S.actors if not getattr(a, "extra", False) and not a.name.startswith("_")]
+    for k, (t0, cam) in enumerate(cuts):
+        t1 = cuts[k + 1][0] if k + 1 < len(cuts) else S.duration
+        subs = [a for a in (getattr(cam, "info", None) or {}).get("subjects", []) if a.visible_at(t0 + 0.05)]
+        if len(subs) != 1:
+            continue
+        a, t = subs[0], min(t1 - 0.02, t0 + 0.3)
+        partner = [b for b in cast if b is not a and b.visible_at(t) and
+                   math.hypot(b.value("root.x", t) - a.value("root.x", t), b.value("root.y", t) - a.value("root.y", t)) < near]
+        if not partner or a.bounds(t)["head"][2] < 4.2 or a.value("lleg.swing", t) > 45:
+            continue
+        s = cam.sample(t)
+        h = a.bounds(t)["head"]
+        f = a.forward(t)
+        v = _norm([s["pos"][0] - h[0], s["pos"][1] - h[1], 0.0])
+        ang = math.degrees(math.acos(max(-1, min(1, f[0] * v[0] + f[1] * v[1]))))
+        if ang < 20:
+            out.append("shot %.1f-%.1fs STARE: %s stares into the lens while %s stands beside them off-screen "
+                       "(use a two-shot or world_az 3/4 view)" % (t0, t1, a.name, partner[0].name))
+    return out
+
+
 def check(S, fps=12):
     S.prepare()
-    msgs = list(_face_problems(S))
+    msgs = list(_face_problems(S)) + list(_stare_problems(S))
     cuts = sorted(S.cuts, key=lambda c: c[0])
     cast = [a for a in S.actors if not getattr(a, "extra", False)]
     for k, (t0, cam) in enumerate(cuts):

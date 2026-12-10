@@ -185,6 +185,21 @@ def sneakers(k):
         k.box((0.2, 0.3, 0.06), (sx, -0.02, 0.43), "#ffffff", bevel=0.02)
 
 
+def park_bench(k):
+    """A park bench that faces +y (the camera at yaw 0): wooden slats on dark metal legs, seat top at z 1.45."""
+    wood, metal = "#b0733f", "#1f2937"
+    for dy in (-0.45, 0.0, 0.45):                                           # seat slats
+        k.box((5.4, 0.38, 0.16), (0, dy, 1.37), wood, bevel=0.04)
+    for dz in (2.0, 2.45, 2.9):                                              # back slats
+        k.box((5.4, 0.14, 0.34), (0, -0.85, dz), wood, rot=(-8, 0, 0), bevel=0.03)
+    for sx in (-2.5, 2.5):
+        k.box((0.22, 1.6, 0.22), (sx, -0.1, 0.55), metal, bevel=0.03)        # legs
+        k.box((0.22, 0.22, 1.2), (sx, 0.55, 0.65), metal, bevel=0.03)
+        k.box((0.22, 0.22, 1.2), (sx, -0.75, 0.65), metal, bevel=0.03)
+        k.box((0.28, 1.5, 0.14), (sx, -0.05, 1.85), metal, bevel=0.03)       # arm rests
+        k.box((0.22, 0.22, 1.5), (sx, -0.8, 2.1), metal, bevel=0.03)
+
+
 def memory_orb(k):
     """A glowing memory: a warm orb with a bright core and a thin ring."""
     k.sphere(0.5, (0, 0, 0.5), "#ffcf5a", emit=3.0)
@@ -657,7 +672,7 @@ def finish_ribbon(k):
 
 
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
-    "controller mug knife soda toothbrush ticket remote remote_floor cookie bread teddy sneakers memory_orb memory_jar pizza_slice homework homework_desk lamp "
+    "controller mug knife soda toothbrush ticket remote remote_floor cookie bread park_bench teddy sneakers memory_orb memory_jar pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "

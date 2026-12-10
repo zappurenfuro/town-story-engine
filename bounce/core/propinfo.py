@@ -21,6 +21,7 @@ PROPS = {
     "remote":       dict(size=(0.4, 1.3, 0.18), hand=True),
     "cookie":       dict(size=(0.6, 0.6, 0.15), hand=True),
     "bread":        dict(size=(0.9, 0.45, 0.45), hand=True),
+    "park_bench":   dict(size=(5.4, 2.2, 3.2)),
     "teddy":        dict(size=(1.0, 0.8, 1.45), hand=True),
     "sneakers":     dict(size=(0.9, 1.0, 0.5), hand=True),
     "memory_orb":   dict(size=(1.4, 1.4, 1.4)),
@@ -91,7 +92,8 @@ SURFACES = {
 # Seats per set: name -> (x, y, yaw, h). yaw = the way the sitter faces (0 = toward the camera side +y).
 SEATS = {
     "dining_room": {"chair%d" % (i + 1): (x, -10.0, 0.0, 1.55) for i, x in enumerate((-8, -4, 0, 4, 8))},
-    "park": {"bench%d" % (i + 1): (x, -4.6, 0.0, 1.45) for i, x in enumerate((-22.0, -6.0, 10.0, 34.0))},
+    "park": {**{"bench%d" % (i + 1): (x, -4.6, 0.0, 1.45) for i, x in enumerate((-22.0, -6.0, 10.0, 34.0))},
+             "bench5": (2.0, -4.6, 0.0, 1.45)},          # bench5: a library park_bench prop the beat places itself
     "school_front": {"bench": (30.0, 3.9, 0.0, 1.6)},
     "bedroom": {"bed": (-5.9, -3.0, -90.0, 2.5)},
     "map_room": {"chair": (0.0, -6.4, 0.0, 1.6)},
