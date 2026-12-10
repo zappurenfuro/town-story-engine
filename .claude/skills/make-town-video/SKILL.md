@@ -10,8 +10,7 @@ the video, this part takes a while"). Never show them JSON or code unless they a
 
 ## Work from the engine folder, and the rules learned the hard way
 
-Every command below runs from the engine folder (the one holding `make_video.py`; on the owner's PC
-`C:\Users\USER\Downloads\TownStoryEngine`). Read its `CLAUDE.md` "Hard rules" before staging. Short version:
+Every command below runs from the engine folder (the one holding `make_video.py`). Read its `CLAUDE.md` "Hard rules" before staging. Short version:
 - `python make_video.py check <name>` must print `0 problem(s)`: it catches people not facing each other (FACE), a named
   object/place/seat that is never framed (NOUN/PICTURE), staring at the lens (STARE), walking away from camera (BACK).
   A waiver (`"not_shown": {"word": "why"}`) is for idioms only and is printed to the user.
