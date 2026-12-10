@@ -73,13 +73,16 @@ def grade_torch(rgb, p, dev):
     x = rgb
     w = torch.tensor([0.2126, 0.7152, 0.0722], dtype=torch.float32, device=dev)
     L = x @ w
-    sig = p["clarity_sigma"] * x.shape[1]
-    r = int(4 * sig + 0.5)                                     # cv2 kernel size for sigma: ~ 8*sigma + 1
+    # the clarity blur (sigma ~24 px) is smooth, so blur a 4x-downsampled luminance and upsample: ~15x cheaper than a 191-tap conv
+    DS = 4
+    sig = p["clarity_sigma"] * x.shape[1] / DS
+    r = int(4 * sig + 0.5)
     k = torch.exp(-0.5 * (torch.arange(-r, r + 1, device=dev, dtype=torch.float32) / sig) ** 2)
     k = k / k.sum()
-    Lb = L[None, None]
+    Lb = F.avg_pool2d(L[None, None], DS, ceil_mode=True)
     Lb = F.conv2d(F.pad(Lb, (r, r, 0, 0), mode="reflect"), k.view(1, 1, 1, -1))
-    Lb = F.conv2d(F.pad(Lb, (0, 0, r, r), mode="reflect"), k.view(1, 1, -1, 1))[0, 0]
+    Lb = F.conv2d(F.pad(Lb, (0, 0, r, r), mode="reflect"), k.view(1, 1, -1, 1))
+    Lb = F.interpolate(Lb, size=L.shape, mode="bilinear", align_corners=False)[0, 0]
     Ln = torch.clamp(L + p["clarity"] * (L - Lb) * (1 - torch.abs(2 * L - 1)), 0, 1)
     x = x * ((Ln + 1e-4) / (L + 1e-4))[..., None]
     s = x * x * (3 - 2 * x)

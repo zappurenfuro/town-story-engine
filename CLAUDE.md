@@ -106,3 +106,12 @@ My staging script for the Memory Payments video: `my-notes/memory_payments_make_
 - Whole 32-beat story, 66 s: 18.7 min total with the old post (render 6.5 min, grade 2.5, captions 8.3 (now 0.6, threaded), encode 1.3).
 - Grading runs on the GPU (PyTorch CUDA, `grade.grade_torch`, max diff 0.0002 of a level vs the numpy version).
 - Timing lines `[time] ...` print per phase; `my-notes/bench_render.py <clip> <seg>` times sample/quality variants.
+
+## One-pass GPU post (2026-12-10)
+`story_render.py` now streams: segments render (3 jobs) while `post_gpu.py` decodes finished beats, grades them on the GPU, burns the
+word captions (PIL layer, alpha-blended on the GPU) and pipes raw RGB into ffmpeg `h264_nvenc` - no intermediate PNGs, contact sheets
+built in the same pass. Matches the old CPU chain at 54 dB PSNR (worst frame 50 dB). `--cpu-post` keeps the old chain as a fallback.
+Measured on the 8 GB RTX 4060, 39-beat 72 s story: 686 s -> 592 s total; a one-beat fix 46 s (was ~170 s).
+GPU use over the whole run: mean 85%, 74% of seconds at >=90%. More Blender jobs raise utilisation but are SLOWER
+(12 beats: 3 jobs 141 s / 76% util, 4 jobs 320 s / 94%, 5 jobs 545 s / 97%), so keep `--jobs 3`. `my-notes/bench_jobs.py` re-measures this.
+`frame_qc.py` still reads `frames/`: with the GPU post that folder is empty, so QC reads `out.mp4` instead.
