@@ -15,6 +15,8 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "audio_tools"))
+sys.path.insert(0, ROOT)
+import settings  # noqa: E402
 import narrate as N  # noqa: E402
 
 clip, script = sys.argv[1], sys.argv[2]
@@ -43,7 +45,8 @@ def write(path, a, sr):
 a = read(raw, SR)
 a = N.tidy(a, SR, maxp)
 d0 = len(a) / SR
-speed = min(1.25, max(1.0, d0 / target))
+tempo = settings.load()["voice"].get("tempo")  # viral-style fixed speed-up, pitch kept
+speed = float(tempo) if tempo else min(1.25, max(1.0, d0 / target))
 tight = os.path.join(A, "_tight.wav")
 write(tight, a, SR)
 out48 = os.path.join(A, "vo.wav")

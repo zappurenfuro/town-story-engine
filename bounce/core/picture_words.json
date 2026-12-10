@@ -431,8 +431,6 @@
     "bench"
    ],
    "need": [
-    "set:park",
-    "set:school_front",
     "prop:bench"
    ]
   },
@@ -994,6 +992,46 @@
     "verb:rock_race",
     "verb:run",
     "prop:finish_ribbon"
+   ]
+  },
+  {
+   "words": [
+    "bread",
+    "loaf"
+   ],
+   "need": [
+    "held:bread",
+    "prop:bread"
+   ]
+  },
+  {
+   "words": [
+    "toy",
+    "toys",
+    "teddy"
+   ],
+   "need": [
+    "held:teddy",
+    "prop:teddy"
+   ]
+  },
+  {
+   "words": [
+    "shoes",
+    "shoe",
+    "sneakers"
+   ],
+   "need": [
+    "held:sneakers",
+    "prop:sneakers"
+   ]
+  },
+  {
+   "words": [
+    "jar"
+   ],
+   "need": [
+    "prop:jar"
    ]
   }
  ]

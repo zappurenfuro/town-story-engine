@@ -151,7 +151,7 @@ def _shot_problems(S, t, cam, subj, others):
         return out
     if frac < 0.12 and not lying:
         out.append("TINY: %s fills %d%% of the frame height" % (subj.name, round(frac * 100)))
-    if not lying:
+    if not lying and not (getattr(cam, "info", None) or {}).get("side_ok"):
         yaw = subj.world(t)["yaw"]
         f = [-math.sin(yaw), math.cos(yaw)]
         v = _norm([p[0] - head[0], p[1] - head[1], 0.0])
@@ -181,9 +181,46 @@ def _shot_problems(S, t, cam, subj, others):
     return out
 
 
+def _face_problems(S, fps=4, near=14.0, limit=55.0):
+    """RULE FACE: two standing people close together must look at each other (a conversation where both stare past
+    each other is the classic bug). Flags a pair when either one is turned > `limit` deg off the other for 0.75 s+."""
+    cast = [a for a in S.actors if not getattr(a, "extra", False) and not a.name.startswith("_")]
+    out, n = [], int(S.duration * fps)
+    for i, a in enumerate(cast):
+        for b in cast[i + 1:]:
+            bad = {a.name: 0, b.name: 0}
+            for k in range(n):
+                t = k / fps
+                if not (a.visible_at(t) and b.visible_at(t)):
+                    continue
+                if any(c0 <= t <= c1 and {a.name, b.name} == set(pair) for (pair, c0, c1) in getattr(S, "contacts", [])):
+                    continue
+                ax, ay, bx, by = a.value("root.x", t), a.value("root.y", t), b.value("root.x", t), b.value("root.y", t)
+                d = math.hypot(bx - ax, by - ay)
+                if d > near or d < 0.5:
+                    continue
+                if any(q.bounds(t)["head"][2] < 4.2 or q.value("lleg.swing", t) > 45 for q in (a, b)):   # sitting / lying: the seat decides
+                    continue
+                moving = any(math.hypot(q.value("root.x", t + 0.25) - q.value("root.x", t),
+                                        q.value("root.y", t + 0.25) - q.value("root.y", t)) > 0.4 for q in (a, b))
+                if moving:
+                    continue
+                for who, (px, py), (qx, qy) in ((a, (ax, ay), (bx, by)), (b, (bx, by), (ax, ay))):
+                    f = who.forward(t)
+                    v = _norm([qx - px, qy - py, 0.0])
+                    ang = math.degrees(math.acos(max(-1, min(1, f[0] * v[0] + f[1] * v[1]))))
+                    if ang > limit:
+                        bad[who.name] += 1
+            for who, cnt in bad.items():
+                if cnt >= 3:
+                    other = b.name if who == a.name else a.name
+                    out.append("FACE: %s stands next to %s but is turned away from them (plan: place yaw / autoface)" % (who, other))
+    return out
+
+
 def check(S, fps=12):
     S.prepare()
-    msgs = []
+    msgs = list(_face_problems(S))
     cuts = sorted(S.cuts, key=lambda c: c[0])
     cast = [a for a in S.actors if not getattr(a, "extra", False)]
     for k, (t0, cam) in enumerate(cuts):

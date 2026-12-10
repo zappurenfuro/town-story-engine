@@ -151,6 +151,56 @@ def cookie(k):
         k.box((0.06, 0.06, 0.04), (rng.uniform(-0.15, 0.15), rng.uniform(-0.15, 0.15), 0.13), "#3b2314", bevel=0.01)
 
 
+def bread(k):
+    k.box((0.9, 0.45, 0.32), (0, 0, 0.16), "#c68642", bevel=0.1)
+    k.box((0.8, 0.4, 0.12), (0, 0, 0.36), "#d9a05b", bevel=0.06)
+    for x in (-0.25, 0, 0.25):
+        k.box((0.05, 0.3, 0.03), (x, 0, 0.43), "#a8672c", bevel=0.01)
+
+
+def teddy(k):
+    """A chunky toy teddy bear: big readable shapes (head, body, ears, snout, bow tie), flat saturated colours."""
+    fur, belly = "#b9794a", "#ecd0a4"
+    k.sphere(0.36, (0, 0, 0.5), fur, scale=(1.0, 0.85, 1.15))
+    k.sphere(0.26, (0, -0.2, 0.46), belly, scale=(1.0, 0.5, 1.1))
+    k.sphere(0.3, (0, 0, 1.08), fur)
+    k.sphere(0.13, (0, -0.25, 1.0), belly, scale=(1.1, 0.9, 0.8))
+    k.sphere(0.05, (0, -0.36, 1.04), "#2b1a10")
+    for sx in (-1, 1):
+        k.sphere(0.12, (sx * 0.22, 0, 1.31), fur)
+        k.sphere(0.06, (sx * 0.22, -0.05, 1.31), "#d99a8a")
+        k.sphere(0.04, (sx * 0.1, -0.26, 1.13), "#2b1a10")
+        k.sphere(0.14, (sx * 0.43, 0, 0.66), fur)
+        k.sphere(0.17, (sx * 0.2, -0.06, 0.14), fur, scale=(1, 1.15, 1))
+    k.box((0.34, 0.08, 0.1), (0, -0.2, 0.84), "#ef4444", bevel=0.03)
+
+
+def sneakers(k):
+    """A pair of chunky sneakers: white sole, red upper, white toe cap, laces."""
+    for sx in (-0.25, 0.25):
+        k.box((0.36, 0.95, 0.14), (sx, 0, 0.07), "#f8fafc", bevel=0.05)
+        k.box((0.34, 0.55, 0.3), (sx, 0.18, 0.29), "#ef4444", bevel=0.07)
+        k.box((0.34, 0.4, 0.2), (sx, -0.25, 0.24), "#ef4444", bevel=0.07)
+        k.box((0.35, 0.22, 0.17), (sx, -0.43, 0.2), "#f8fafc", bevel=0.07)
+        k.box((0.2, 0.3, 0.06), (sx, -0.02, 0.43), "#ffffff", bevel=0.02)
+
+
+def memory_orb(k):
+    """A glowing memory: a warm orb with a bright core and a thin ring."""
+    k.sphere(0.5, (0, 0, 0.5), "#ffcf5a", emit=3.0)
+    k.sphere(0.28, (0, 0, 0.5), "#fff6d0", emit=6.0)
+    k.torus(0.72, 0.04, (0, 0, 0.5), "#ffe9a6", rot=(70, 0, 0), emit=3.0)
+
+
+def memory_jar(k):
+    """Lantern-style jar full of glowing memories on a dark lid and base."""
+    k.cyl(0.7, 0.16, (0, 0, 0.08), "#3b2a1a", bevel=0.05)
+    k.cyl(0.62, 1.3, (0, 0, 0.81), "#ffc247", emit=1.4, bevel=0.08)
+    k.cyl(0.74, 0.18, (0, 0, 1.55), "#3b2a1a", bevel=0.05)
+    for x, y, z in ((-0.2, 0.1, 0.5), (0.25, -0.1, 0.85), (-0.1, -0.2, 1.15)):
+        k.sphere(0.2, (x, y, z), "#fff6d0", emit=5.0)
+
+
 def pizza_slice(k):
     me = bmesh.new()
     v = [me.verts.new(p) for p in ((-0.5, 0.7, 0), (0.5, 0.7, 0), (0, -0.7, 0))]
@@ -607,7 +657,7 @@ def finish_ribbon(k):
 
 
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
-    "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
+    "controller mug knife soda toothbrush ticket remote remote_floor cookie bread teddy sneakers memory_orb memory_jar pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "

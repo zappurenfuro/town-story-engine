@@ -222,4 +222,4 @@ def sheet(fdir, out, fps, per=None, cols=6, w=180):
 
 def encode(fdir, mp4, fps):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(fps), "-i", os.path.join(fdir, "%04d.png"),
-                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17", "-preset", "medium", mp4], check=True)
+                    "-c:v", "h264_nvenc", "-pix_fmt", "yuv420p", "-rc", "vbr", "-cq", "16", "-b:v", "0", "-preset", "p6", mp4], check=True)

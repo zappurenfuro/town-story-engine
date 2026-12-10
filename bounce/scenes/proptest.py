@@ -4,8 +4,8 @@ B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(B, "core"), os.path.join(B, "moves"), os.path.join(B, "camera")]
 import anim, shots as C, sit as SI, act as A, propinfo  # noqa
 
-FLOOR = [n for n, v in propinfo.PROPS.items() if not v.get("hand")]
-if os.environ.get("HANDS"):
+FLOOR = [n for n, v in propinfo.PROPS.items() if not v.get("hand") or os.environ.get("FLOORALL")]
+if os.environ.get("HANDS") and not os.environ.get("FLOORALL"):
     FLOOR = []
 HAND = [n for n in propinfo.PROPS if propinfo.PROPS[n].get("hand") and n not in ("phone", "camera")]
 if os.environ.get("ONLY"):                      # ONLY=marker,sandbox -> just these

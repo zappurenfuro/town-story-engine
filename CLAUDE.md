@@ -68,3 +68,30 @@ Full rules: **bounce/STORY_PIPELINE.md**. Read it before staging a video. The ma
 | `bounce/render/`, `bounce/render/setlib/` | sets (built-in and saved) |
 | `examples/demo/` | the smallest complete example (script.txt + plan.json) |
 | `assets/` | characters, set models, sounds, textures, fonts |
+
+
+## Hard rules (added 2026-12-10 after a video shipped with a missing bench, missing toy, awkward bike and people not looking at each other)
+
+These run BEFORE any render. `python make_video.py check <clip>` must print `0 problem(s)` and the preview contact sheets must
+be looked at (not just the check) before a final render.
+
+1. **FACE** - people standing within 14 studs of each other turn toward each other (`plan_story.autoface`, 3/4 to the lens).
+   Never hand-type opposite-sign yaws for a pair. Engine yaw: facing = (-sin yaw, cos yaw), so a LEFT person facing right has
+   a NEGATIVE yaw. The lint `shot_check._face_problems` prints `FACE:` if a standing pair stays turned away > 55 deg for 0.75 s.
+   Waive a beat with `"no_autoface": true` only when a verb (hug, give, sit) already sets the heading.
+2. **NOUN** - every object the line names must be a real prop AND be framed: `plan_story.noun_shots` adds a shot at the word for
+   each named prop and each seat (bench/chair/bed) the beat sits on. Vocabulary: `bounce/core/picture_words.json` (bench, toy,
+   shoes, jar, bread, ...); a `sit on benchN` counts as the bench being staged. Never waive with `not_shown` for a plot object.
+3. **RIDE** - `use.ride` puts a 1.4x bike under the rider (seat under hips, root.z = seat top - 3.1, hands on bars, legs pedal in
+   opposite phase). Frame rides with `pose_at` a little after the start so the head stays in frame. Look at `bounce/scenes/ridetest.py`
+   (`python bounce/run.py bounce/scenes/ridetest.py --fps 6 --sheet-only`) after touching it.
+4. **Every new prop gets a sheet** - `FLOORALL=1 ONLY=<name> python bounce/run.py bounce/scenes/proptest.py --fps 24 --sheet-only`
+   and a look at `bounce/out/proptest/sheet_01.jpg` before it goes in a video (teddy, sneakers, bread, memory_jar, memory_orb exist).
+5. **Camera `az` is relative to the subject's facing** - once autoface turns an actor, az=0 is no longer "at the lens". Use
+   `world_az: true` for a shot that must be square to the lens.
+6. **Contact sheet review is mandatory**: for each beat that names an object or a seat, a frame must show it; for each pair, they face each other.
+7. Render and encode on the GPU (h264_nvenc is wired in `bounce/tools/post.py`).
+8. `frame_qc.py` now scans every frame and flags near-flat frames.
+
+Tempo: `settings.json` voice.tempo (1.2 = the viral voice speed) speeds the narration after ElevenLabs.
+My staging script for the Memory Payments video: `my-notes/memory_payments_make_plan.py`.

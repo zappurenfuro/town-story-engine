@@ -20,6 +20,11 @@ PROPS = {
     "ticket":       dict(size=(1.0, 0.04, 0.55), hand=True),
     "remote":       dict(size=(0.4, 1.3, 0.18), hand=True),
     "cookie":       dict(size=(0.6, 0.6, 0.15), hand=True),
+    "bread":        dict(size=(0.9, 0.45, 0.45), hand=True),
+    "teddy":        dict(size=(1.0, 0.8, 1.45), hand=True),
+    "sneakers":     dict(size=(0.9, 1.0, 0.5), hand=True),
+    "memory_orb":   dict(size=(1.4, 1.4, 1.4)),
+    "memory_jar":   dict(size=(1.5, 1.5, 1.8)),
     "pizza_slice":  dict(size=(1.0, 1.4, 0.15), hand=True),
     "homework":     dict(size=(1.3, 1.7, 0.12), hand=True),
     "phone":        dict(size=(0.55, 0.12, 0.95), hand=True),          # built in blender_render._hand_item

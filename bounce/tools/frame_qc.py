@@ -7,7 +7,7 @@ import sys
 from PIL import Image, ImageStat
 
 
-def scan(clip, step=6, fps=24):
+def scan(clip, step=1, fps=24):
     fd = os.path.join(clip, "frames")
     files = sorted(os.listdir(fd))
     bad = []
@@ -15,7 +15,10 @@ def scan(clip, step=6, fps=24):
         im = Image.open(os.path.join(fd, files[i])).convert("L").resize((54, 96))
         top = im.crop((0, 0, 54, 70))                  # above the caption band
         sd = ImageStat.Stat(top).stddev[0]
-        if sd < 9.0:
+        px = list(top.getdata())
+        med = sorted(px)[len(px) // 2]
+        flat = sum(1 for v in px if abs(v - med) < 10) / len(px)       # share of pixels within 10 grey levels of the median
+        if sd < 9.0 or flat > 0.82:
             bad.append((i / fps, sd))
     runs = []
     for t, sd in bad:

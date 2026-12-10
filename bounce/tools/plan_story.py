@@ -448,10 +448,68 @@ def _depth_at(a, t):
 
 # ------------------------------------------------------------------ build one beat
 
+
+# ---- RULES that make a class of mistakes impossible (added 2026-12-10, see CLAUDE.md "Hard rules") -----------------
+MOVER_VERBS = {"walk", "run", "scurry", "carry", "ride", "drop", "sit", "lie", "sleep", "hug", "give", "fly",
+               "slide", "turn", "get_up", "help_up", "scoop", "draw"}      # verbs that set their own heading
+
+
+def autoface(b):
+    """RULE FACE: people who stand near each other turn toward each other (3/4 to the camera), so a conversation never
+    shows two people looking away. Engine yaw: 0 faces the lens, a left-hand person facing right has a NEGATIVE yaw.
+    Skipped for movers (their verb turns them) and for beats with "no_autoface": true. Returns the pairs it turned."""
+    if b.get("no_autoface"):
+        return []
+    pl = b.get("place") or {}
+    moving = {d.get("who") for d in b.get("do", []) if d.get("do") in MOVER_VERBS}
+    done = []
+    for n in list(pl):
+        if n in moving or len(pl[n]) < 2:
+            continue
+        near = [(math.hypot(pl[m][0] - pl[n][0], pl[m][1] - pl[n][1]), m) for m in pl if m != n and len(pl[m]) >= 2]
+        if not near:
+            continue
+        dist, m = min(near)
+        if dist > 14:
+            continue
+        bear = math.degrees(math.atan2(-(pl[m][0] - pl[n][0]), pl[m][1] - pl[n][1]))
+        yaw = max(-60.0, min(60.0, bear)) if abs(bear) <= 140 else bear
+        pl[n] = [pl[n][0], pl[n][1], round(yaw, 1)] + list(pl[n][3:])
+        done.append((n, m, round(yaw, 1)))
+    return done
+
+
+def noun_shots(b):
+    """RULE NOUN: every prop and every seat (bench, chair, bed) the line names gets a shot that frames it, cut in at
+    the word. Needs the beat to have explicit "shots" (beats without them already get automatic coverage)."""
+    shots = b.get("shots")
+    if not shots:
+        return
+    words = [re.sub(r"[^a-z]", "", w.lower()) for w in b["text"].split()]
+    widx = lambda tok: next((k for k, w in enumerate(words) if w.startswith(tok)), None)  # noqa: E731
+    for p in b.get("props", []):
+        nm = (p.get("name") or "").lower()
+        k = next((widx(tk) for tk in nm.split() if widx(tk) is not None), None)
+        if nm and k is not None and not any(("prop:" + nm) in str(s.get("on")) for s in shots):
+            shots.append(dict(on="prop:" + nm, size="medium", height="chest", az=0, at="w%d" % max(0, k - 1)))
+    for d in b.get("do", []):
+        if d.get("do") == "sit" and d.get("on") and d["on"] != "floor" and not d["on"].startswith("swing"):
+            noun = re.sub(r"\d+$", "", d["on"])
+            k = widx(noun)
+            if k is None:
+                continue
+            seat = propinfo.seat(b.get("set", "baseplate"), d["on"], b.get("props", []))
+            if not any(isinstance(s.get("on"), dict) and abs(s["on"]["x"] - seat["x"]) < 0.1 for s in shots):
+                shots.append(dict(on=dict(x=seat["x"], y=seat["y"], yaw=0), size="wide", height="high", az=30,
+                                  at="w%d" % max(0, k - 1), seat_shot=True))
+
+
 def build_beat(plan, i):
     global BELLY
     BELLY = plan.p.get("belly", True)
     b = plan.p["beats"][i]
+    autoface(b)
+    noun_shots(b)
     f0, f1 = frames_of(b["_t0"], b["_t1"])
     T0 = f0 / FPS
     S = anim.Scene("beat_%02d" % i, duration=(f1 - f0) / FPS, set_name=b.get("set", "baseplate"))
@@ -850,6 +908,7 @@ def build_beat(plan, i):
     # shots
     group = list(actors.values())
     if b.get("shots"):
+        b["shots"].sort(key=lambda s: at(s.get("at", 0.0)))
         for sh in b["shots"]:
             on = sh.get("on")
             if isinstance(on, dict):                 # frame a spot (e.g. a turkey): invisible stand-in actor there
@@ -890,6 +949,8 @@ def build_beat(plan, i):
                 c = C.shot(S, t, subj, size=sh.get("size", "medium"), height=sh.get("height", "chest"),
                            az=base_az, move=sh.get("move", "push"), amount=sh.get("amount", 0.25),
                            follow=sh.get("follow", False), world_az=sh.get("world_az", False))
+            if sh.get("side"):                       # profile on purpose (a bike ride seen from the side): no BACK check
+                c.info["side_ok"] = True
             if "kick" in sh:
                 C.kick(c, at(sh["kick"]))
             if "punch" in sh:

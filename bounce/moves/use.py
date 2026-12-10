@@ -82,28 +82,34 @@ def eat(a, t0, t1, every=0.55):
 
 
 def ride(scene, a, t0, t1, x1, y1, bike_color=None):
-    """Pedal a bike from the actor's spot to (x1, y1) between t0 and t1. The rider sits up on the seat (root
-    raised, legs pedalling, hands on the bars); a library bike prop follows the same path underneath."""
+    """Pedal a bike from the actor's spot to (x1, y1) between t0 and t1. RULE RIDE: a kid-sized bike (scale 1.4) is
+    slid forward so its SEAT is under the rider's hips, the rider sits on it (root.z = seat top - leg length), leans
+    slightly forward with both hands on the bars, legs pedal in opposite phase, and the body bobs a little."""
+    s, seat_z, seat_y = 1.4, 2.34, -0.75
     x0, y0 = a.value("root.x", t0), a.value("root.y", t0)
     yaw = math.degrees(math.atan2(-(x1 - x0), (y1 - y0)))
-    a.move(t0, 0.2, {"root.yaw": yaw, "root.ground": 0.0, "root.z": 1.25, "torso.pitch": 18.0,
-                     "larm.swing": 62.0, "rarm.swing": 62.0, "larm.raise": 8.0, "rarm.raise": 8.0}, ease="smooth")
-    a.move(t0 + 0.2, t1 - t0 - 0.2, {"root.x": x1, "root.y": y1}, ease="linear")
+    hx, hy = -math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
+    off = -seat_y * s                                   # bike centre ahead of the rider by this much
+    sit_z = seat_z * s - 3.1                            # measured: the rig's seat point is 3.1 above root.z
+    a.move(t0, 0.3, {"root.yaw": yaw, "root.ground": 0.0, "root.z": sit_z, "torso.pitch": -8.0,
+                     "larm.swing": 58.0, "rarm.swing": 58.0, "larm.raise": 6.0, "rarm.raise": -6.0,
+                     "head.tilt": 0.0}, ease="smooth")
+    a.move(t0 + 0.3, t1 - t0 - 0.3, {"root.x": x1, "root.y": y1}, ease="linear")
 
     @a.layer
     def _pedal(actor, t):
-        if t < t0 or t > t1:
+        if t < t0 + 0.2 or t > t1:
             return {}
-        ph = 2 * math.pi * (t - t0) / 0.6
-        return {"lleg.swing": 45 + 30 * math.sin(ph), "rleg.swing": 45 + 30 * math.sin(ph + math.pi)}
-    keys = []
-    n = 12
+        ph = 2 * math.pi * (t - t0) / 0.8
+        return {"lleg.swing": 14 + 24 * math.sin(ph), "rleg.swing": 14 + 24 * math.sin(ph + math.pi),
+                "root.z": sit_z + 0.06 * abs(math.sin(ph))}
+    keys, n = [], 12
     for i in range(n + 1):
         tt = t0 + (t1 - t0) * i / n
-        u = max(0.0, (tt - t0 - 0.2) / max(1e-6, t1 - t0 - 0.2))
-        keys.append((tt, x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, yaw, 0.0))
-    scene.props.append(dict(kind="lib", prop="bike", name="bike", pos=(x0, y0, 0.0), yaw=yaw, size=(0.7, 4.6, 3.0),
-                            path=keys))
+        u = max(0.0, (tt - t0 - 0.3) / max(1e-6, t1 - t0 - 0.3))
+        keys.append((tt, x0 + (x1 - x0) * u + hx * off, y0 + (y1 - y0) * u + hy * off, yaw, 0.0))
+    scene.props.append(dict(kind="lib", prop="bike", name="bike", pos=(x0 + hx * off, y0 + hy * off, 0.0), yaw=yaw,
+                            scale=s, size=(0.7 * s, 4.6 * s, 3.0 * s), path=keys))
     return t1
 
 

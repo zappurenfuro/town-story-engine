@@ -42,6 +42,8 @@ def _evidence(b):
             ev.add("held:" + d.get("item", "camera"))
         if d.get("face"):
             ev.add("face:" + d["face"])
+        if v == "sit" and d.get("on") and d["on"] != "floor":
+            ev.add("prop:" + re.sub(r"\d+$", "", str(d["on"])))             # sat on bench2 -> a bench is staged
         if v == "sit" and str(d.get("on", "")).startswith("swing"):
             ev.update({"verb:swing", "prop:swing"})
         if v == "sleep":
