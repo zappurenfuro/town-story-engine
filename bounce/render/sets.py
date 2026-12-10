@@ -1214,6 +1214,11 @@ def update_cutaways(cam_pos, target=None):
                 oo.hide_render = hide
 
 
+def sign_dims(txt, sz):
+    """panel (width, height) of a floating sign: text ~0.78*sz tall, ~0.5*sz per character, a small margin"""
+    return max(1.5 * sz, 0.5 * len(txt) * sz + 0.8 * sz), 1.15 * sz
+
+
 def _sign(p, fps):
     """Floating sign (plan "signs"): bold text on a dark rounded panel, facing the +y camera side, pops in."""
     import sets_school
@@ -1222,13 +1227,13 @@ def _sign(p, fps):
     root = bpy.data.objects.new("sign", None)
     bpy.context.scene.collection.objects.link(root)
     txt = str(p["text"])
-    w = max(2.0, 0.85 * len(txt) * sz + 1.0)
-    pan = box("sign_panel", (0, 0, 0), (w, 0.25, 1.7 * sz), emit_mat("sign_panel", "#111827", 1.0), bevel=0.35)
+    w, h = sign_dims(txt, sz)
+    pan = box("sign_panel", (0, 0, 0), (w, 0.25, h), emit_mat("sign_panel", "#111827", 1.0), bevel=0.2 * sz)
     pan.parent = root
-    rim = box("sign_rim", (0, -0.03, 0), (w + 0.3, 0.2, 1.7 * sz + 0.3), emit_mat("sign_rim", p.get("color", "#facc15"), 1.5),
-              bevel=0.4)
+    rim = box("sign_rim", (0, -0.03, 0), (w + 0.25 * sz, 0.2, h + 0.25 * sz), emit_mat("sign_rim", p.get("color", "#facc15"), 1.5),
+              bevel=0.24 * sz)
     rim.parent = root
-    t = sets_school.text(txt, (0, 0.2, -0.45 * sz), 1.15 * sz, "#ffffff", emit=2.5)
+    t = sets_school.text(txt, (0, 0.2, 0.0), 0.78 * sz, "#ffffff", emit=2.5)     # text centred in the panel (both axes)
     t.parent = root
     root.location = (x, y, z)
     s0 = p.get("show", 0.0)

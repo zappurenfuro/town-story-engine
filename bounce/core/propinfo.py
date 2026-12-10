@@ -26,6 +26,7 @@ PROPS = {
     "curtains":     dict(size=(8.4, 0.5, 6.7)),
     "park_bench":   dict(size=(5.4, 2.2, 3.2)),
     "teddy":        dict(size=(1.0, 0.8, 1.45), hand=True),
+    "bassinet":     dict(size=(3.0, 1.8, 3.3)),
     "sneakers":     dict(size=(0.9, 1.0, 0.5), hand=True),
     "memory_orb":   dict(size=(1.4, 1.4, 1.4)),
     "memory_jar":   dict(size=(1.5, 1.5, 1.8)),

@@ -226,6 +226,24 @@ def curtains(k):
             k.box((0.95, 0.35, 6.2), (sx * (0.5 + j * 0.95), 0.05 * (j % 2), 3.4), "#6d28d9" if j % 2 else "#5b21b6", bevel=0.05)
 
 
+def bassinet(k):
+    """A baby's bassinet: wooden legs, a low basket with a blue rim, a yellow blanket and a baby's round head on a pillow."""
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            k.box((0.2, 0.2, 1.3), (sx * 1.25, sy * 0.7, 0.65), "#a0652f", bevel=0.04)
+    k.box((3.0, 1.8, 0.2), (0, 0, 1.3), "#a0652f", bevel=0.05)
+    k.box((3.0, 0.14, 0.45), (0, 0.9, 1.6), "#93c5fd", bevel=0.05)
+    k.box((3.0, 0.14, 0.45), (0, -0.9, 1.6), "#93c5fd", bevel=0.05)
+    k.box((0.14, 1.8, 0.45), (1.5, 0, 1.6), "#93c5fd", bevel=0.05)
+    k.box((0.14, 1.8, 0.45), (-1.5, 0, 1.6), "#93c5fd", bevel=0.05)
+    k.box((2.7, 1.6, 0.7), (0.15, 0, 1.85), "#fde047", bevel=0.2)               # blanket mound
+    k.box((1.0, 1.0, 0.22), (-0.9, 0, 2.3), "#ffffff", bevel=0.08)             # pillow
+    k.sphere(0.62, (-0.9, 0, 2.85), "#f6c9a3")                                  # the baby's head
+    k.sphere(0.62, (-0.9, 0, 3.05), "#f9a8d4", scale=(1.02, 1.02, 0.65))        # little pink cap
+    k.sphere(0.07, (-1.1, 0.55, 2.85), "#3b2f2f")                               # eyes (it lies facing the lens side)
+    k.sphere(0.07, (-0.7, 0.55, 2.85), "#3b2f2f")
+
+
 def memory_orb(k):
     """A glowing memory: a warm orb with a bright core and a thin ring."""
     k.sphere(0.5, (0, 0, 0.5), "#ffcf5a", emit=3.0)
@@ -702,7 +720,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
-    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon").split()}
+    "bassinet statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon").split()}
 
 
 def build(name, parent=None):

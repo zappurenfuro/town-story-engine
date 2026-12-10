@@ -937,7 +937,7 @@ def build_beat(plan, i):
                             if pn in ((pr.get("name") or "").lower(), (pr.get("prop") or "").lower()):
                                 if pr.get("kind") == "sign":              # a floating sign: panel size from its text
                                     sz_ = pr.get("size", 1.0)
-                                    return dict(pos=pr["pos"], size=(max(2.0, 0.85 * len(str(pr["text"])) * sz_ + 1.0), 0.3, 1.7 * sz_ + 0.3), yaw=0)
+                                    return dict(pos=pr["pos"], size=(max(1.5 * sz_, 0.5 * len(str(pr["text"])) * sz_ + 0.8 * sz_) + 0.3, 0.3, 1.15 * sz_ + 0.3), yaw=0)
                                 return dict(pos=pr["pos"], size=pr["size"], yaw=pr.get("yaw", 0))
                         raise ValueError("beat %d: shot on unknown prop %r" % (i, n))
                     return actors[n]
