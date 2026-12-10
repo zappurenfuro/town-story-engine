@@ -32,10 +32,11 @@ beat(4, C, {"leo": [-3, 0.5, 0], "baker": [3, 0.5, 0]},
       d("baker", "face", "w2", face="smug")], life=[0, 0])
 beat(5, "park", {"leo": [-14, 0.5, -90]},
      [d("leo", "ride", "w5", to=[12, 0.5], until="w10"), d("leo", "face", "w5", face="joy")], life=[2, 1],
-     props=[dict(prop="sneakers", name="shoes", pos=[-9, -2.5, 0], yaw=15, scale=2.0)])
+     props=[dict(prop="sneakers", name="shoes", pos=[-4, 4.0, 0], yaw=15, scale=1.5)])
 beat(6, "north_pole", {"leo": [0, 0.5, 0]},
-     [d("leo", "hold", 0, item="teddy", until=3.5), d("leo", "face", 0, face="joy"), d("leo", "hop", "w5"),
-      d("leo", "look", "w5", turn=0, nod=-20)], life=[0, 0])
+     [d("leo", "face", 0, face="joy"), d("leo", "hop", "w5"),
+      d("leo", "look", "w5", turn=0, nod=-20)], life=[0, 0],
+     props=[dict(prop="teddy", name="toy", pos=[4.5, 2.0, 0], yaw=155, scale=1.8)])
 beat(7, C, {"baker": [0, 0.5, 0]},
      [d("baker", "face", "w2", face="evil")],
           shots=[dict(on="baker", size="medium", height="chest", az=0, at=0),
@@ -155,10 +156,10 @@ for pr in B[26]["props"]:
     if pr["prop"] == "memory_orb":
         pr["path"][2][4] = 7.4
         pr["name"] = "lightball"
-B[5]["shots"] = [dict(on="prop:shoes", size="medium", height="chest", az=0, at=0),
+B[5]["shots"] = [dict(on="prop:shoes", size="wide", height="high", az=0, at=0),
                  dict(on="leo", size="wide", height="chest", az=35, at="w5", follow=True, pose_at="w7")]
-B[6]["shots"] = [dict(on="leo", size="medium", height="chest", az=0, at=0),
-                 dict(on="leo", size="close", height="chest", az=0, at="w2")]
+B[6]["shots"] = [dict(on="leo", size="medium", height="chest", az=0, at=0)]
+B[6]["place"]["leo"] = [-1.5, 0.5, 20]
 assert len(B) == len(T), (len(B), len(T))
 p["beats"] = B
 json.dump(p, open(clip + "/plan.json", "w", encoding="utf8"), indent=1)

@@ -491,7 +491,9 @@ def noun_shots(b):
         nm = (p.get("name") or "").lower()
         k = next((widx(tk) for tk in nm.split() if widx(tk) is not None), None)
         if nm and k is not None and not any(("prop:" + nm) in str(s.get("on")) for s in shots):
-            shots.append(dict(on="prop:" + nm, size="medium", height="chest", az=0, at="w%d" % max(0, k - 1)))
+            big = max(propinfo.size(p["prop"])) * p.get("scale", 1.0) if p.get("prop") else 3.0
+            shots.append(dict(on="prop:" + nm, size="wide" if big < 3.5 else "medium", height="chest", az=0, world_az=True,
+                              at="w%d" % max(0, k - 1)))
     for d in b.get("do", []):
         if d.get("do") == "sit" and d.get("on") and d["on"] != "floor" and not d["on"].startswith("swing"):
             noun = re.sub(r"\d+$", "", d["on"])
