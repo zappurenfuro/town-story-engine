@@ -115,3 +115,8 @@ Measured on the 8 GB RTX 4060, 39-beat 72 s story: 686 s -> 592 s total; a one-b
 GPU use over the whole run: mean 85%, 74% of seconds at >=90%. More Blender jobs raise utilisation but are SLOWER
 (12 beats: 3 jobs 141 s / 76% util, 4 jobs 320 s / 94%, 5 jobs 545 s / 97%), so keep `--jobs 3`. `my-notes/bench_jobs.py` re-measures this.
 `frame_qc.py` still reads `frames/`: with the GPU post that folder is empty, so QC reads `out.mp4` instead.
+
+## Floating signs / price tags (2026-12-10)
+Beat `"signs"`: `{"text", "over": actor | "pos": [x,y,z], "color", "size", "z", "name", "show", "sfx": false|name}`. A sign with `over` follows a
+walking actor; `show` 0 means no pop-in (always there); `name` makes it framable as `"on": "prop:<name>"`, so put the tag in every shot
+(`my-notes/price_tag_make_plan.py` does this). Tall hats (mayor) need `z` ~7.6 or the hat pokes through the panel.

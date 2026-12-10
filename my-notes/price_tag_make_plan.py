@@ -1,0 +1,138 @@
+"""Staging for bounce/clips/price_tag (Version A: revenge ending). usage: python my-notes/price_tag_make_plan.py bounce/clips/price_tag
+Every actor wears a floating price tag (plan "signs", over: actor) in every beat they appear: gold = millions, blue = thousands,
+red = under $100; after the reveal (beats 18-21) the tags turn red = 'what people would pay to see you dead'. Oliver's is always $0 (green)."""
+import json, sys
+clip = sys.argv[1]
+p = json.load(open(clip + "/plan.json", encoding="utf8"))
+T = [b["text"] for b in p["beats"]]
+p["cast"] = {"oliver": "red", "dad": "dad", "mom": "mom", "mayor": "mayor", "jax": "jax", "fogg": "fogg", "gov": "principal", "ben": "ben",
+             "dex": "dex", "ivy": "ivy", "lily": "lily", "gary": "gary", "zoe": "zoe", "skye": "skye", "kai": "kai"}
+PRICE = {"oliver": ("$0", "#34d399"), "dad": ("$2.45M", "#facc15"), "mom": ("$310K", "#60a5fa"), "mayor": ("$15M", "#facc15"),
+         "jax": ("$800K", "#60a5fa"), "fogg": ("$70K", "#60a5fa"), "gov": ("$1.1M", "#facc15"), "ben": ("$48K", "#60a5fa"),
+         "dex": ("$31K", "#60a5fa"), "ivy": ("$3.2M", "#facc15"), "lily": ("$900", "#60a5fa"), "gary": ("$60", "#ef4444"),
+         "zoe": ("$85", "#ef4444"), "skye": ("$22M", "#facc15"), "kai": ("$12M", "#facc15")}
+B = []
+RED = False
+def tags(who, red=None, **k):
+    k = dict(dict(sfx=False), **k)
+    out = []
+    for w in who:
+        txt, col = PRICE[w]
+        out.append(dict(text=txt, over=w, color="#ef4444" if (RED if red is None else red) and w != "oliver" else col, size=0.85, z=7.6 if w == "mayor" else 6.5,
+                        name="tag_" + w, **k))
+    return out
+def d(who, do, at=0, **k): return dict(who=who, do=do, at=at, **k)
+def beat(i, set_, place, do=None, **k):
+    sg = tags(list(place) if not k.pop("notags", False) else [], red=k.pop("red", None), **k.pop("tagkw", {}))
+    B.append(dict(text=T[i], set=set_, place=place, do=do, signs=sg + k.pop("signs", []), **k))
+def P(x, y=0.5, yaw=0): return [x, y, yaw]
+DOOR = lambda: [dict(prop="door_leaf", name="door", pos=[-17.9, -12.75, 0], yaw=0)]
+
+# ---- the rules of the town (0-4)
+beat(0, "park", {"ben": P(-8), "ivy": P(0), "dex": P(8)}, [d("ben", "face", 0, face="happy"), d("ivy", "face", 0, face="smug"), d("dex", "face", 0, face="worried")],
+     life=[1, 0], no_autoface=True, lens_ok=True, tagkw=dict(show=0.5))
+beat(1, "park", {"mayor": P(-5), "gary": P(5)}, [d("mayor", "face", 0, face="smug"), d("gary", "face", 0, face="worried")], life=[1, 0])
+beat(2, "dining_room", {"skye": [-5, 1.5, 0], "kai": [5, 1.5, 0]}, [d("skye", "face", 0, face="joy"), d("kai", "face", 0, face="smug")], life=[0, 0],
+     not_shown={"mansions": "the dining room is the mansion"})
+beat(3, "park", {"jax": P(-5), "gary": P(5)}, [d("jax", "face", 0, face="smug"), d("gary", "face", 0, face="sad"), d("jax", "point", "w5", xy=[5, 0.5])], life=[1, 0],
+     not_shown={"garbage": "idiom: treated like garbage"})
+beat(4, "park", {"ben": P(-4), "ivy": P(4)}, [d("ben", "face", 0, face="worried"), d("ivy", "face", 0, face="worried"), d("ben", "nod", "w6")], life=[1, 0],
+     not_shown={"numbers": "tags are the numbers"})
+# ---- the worthless child (5-10)
+beat(5, "doctor_office", {"mom": P(-5), "dad": P(5)}, [d("mom", "face", 0, face="joy"), d("dad", "face", 0, face="joy")], life=[0, 0],
+     not_shown={"born": "birth is implied; the baby is the tag"}, notags=True)
+beat(6, "doctor_office", {"mom": P(-5), "dad": P(5)}, [d("mom", "face", 0, face="worried"), d("dad", "face", 0, face="worried")], life=[0, 0], notags=True,
+     signs=[dict(text="$?", pos=[0, 0.5, 5.8], color="#34d399", size=1.0, name="tag_baby", show="w3", sfx="ui_pop")], not_shown={"head": "the baby's tag floats between them"})
+beat(7, "doctor_office", {"mom": P(-5), "dad": P(5)}, [d("mom", "face", 0, face="shock"), d("dad", "face", 0, face="shock")], life=[0, 0], notags=True,
+     signs=[dict(text="$0", pos=[0, 0.5, 5.8], color="#34d399", size=1.5, name="tag_baby", show=0.0, sfx="ui_error")], not_shown={"dollars": "shown as the $0 tag"})
+beat(8, "doctor_office", {"mom": P(-5), "dad": P(5)}, [d("mom", "face", 0, face="shock"), d("dad", "face", 0, face="worried")], life=[0, 0], notags=True,
+     signs=[dict(text="$0", pos=[0, 0.5, 5.8], color="#34d399", size=1.5, name="tag_baby", show=0.0, sfx=False)], not_shown={"person": "the baby is the tag"})
+beat(9, "doctor_office", {"mom": P(-5), "dad": P(5)}, [d("mom", "face", 0, face="sad"), d("dad", "face", 0, face="sad")], life=[0, 0], notags=True,
+     no_autoface=True, lens_ok=True, not_shown={"ashamed": "sad faces", "abandoned": "they turn from the empty spot where the tag floated"})
+beat(10, "park", {"oliver": P(-4), "jax": P(4)}, [d("oliver", "hold", 0, item="pizza_slice", until=9), d("oliver", "face", 0, face="worried"), d("jax", "face", 0, face="smug"),
+     d("jax", "point", "w10", xy=[-4, 0.5])], life=[1, 0], not_shown={"job": "he works with whatever he carries", "mistreated": "jax sneers", "hate": "idiom"})
+# ---- the incident (11-16)
+beat(11, "park", {"mayor": P(-4), "jax": P(4)}, [d("mayor", "face", 0, face="smug"), d("jax", "face", 0, face="evil"), d("mayor", "fall_back", "w10")], life=[0, 0],
+     not_shown={"murdered": "the second richest man falls", "second": "idiom: rank"})
+beat(12, "park", {"jax": P(0)}, [d("jax", "face", 0, face="shock")], life=[0, 0], not_shown={"strange": "idiom"})
+beat(13, "park", {"jax": P(0)}, [d("jax", "face", 0, face="joy"), d("jax", "pose", "w4", pose="both_arms_up")], life=[0, 0], notags=True,
+     signs=[dict(text="+$15M", over="jax", color="#facc15", size=0.9, z=6.4, name="tag_jax", show="w4", sfx="ui_confirm"), ],
+     not_shown={"payment": "the +$15M tag", "anonymous": "idiom", "system": "idiom", "received": "the +$15M tag", "murderer": "jax"})
+beat(14, "map_room", {"fogg": P(-5), "gov": P(5)}, [d("fogg", "face", 0, face="worried"), d("gov", "face", 0, face="shock")], life=[0, 0],
+     signs=[dict(text="DATABASE", pos=[0, -3.0, 6.2], color="#60a5fa", size=0.7, name="db", show=0.0, sfx="ui_error")], not_shown={"police": "fogg", "government": "gov", "hidden": "idiom"})
+beat(15, "map_room", {"fogg": P(-5), "gov": P(5)}, [d("fogg", "face", 0, face="shock"), d("gov", "face", 0, face="shock")], life=[0, 0],
+     signs=[dict(text="1,000s", pos=[0, -3.0, 6.2], color="#facc15", size=0.8, name="db", show=0.0, sfx=False)], not_shown={"payments": "the 1,000s sign", "anonymous": "idiom", "citizens": "idiom", "pledged": "idiom", "thousands": "the 1,000s sign"})
+beat(16, "map_room", {"fogg": P(-5), "gov": P(5)}, [d("fogg", "face", 0, face="shock"), d("gov", "face", 0, face="blank")], life=[0, 0],
+     signs=[dict(text="$15M = $15M", pos=[0, -3.0, 6.2], color="#facc15", size=0.7, name="db", show=0.0, sfx="ui_confirm")], not_shown={"payment": "the = sign", "tag": "the tags", "price": "the tags"})
+# ---- the revelation (17-21): tags turn red
+RED = True
+beat(17, "park", {"ben": P(-8), "ivy": P(0), "dex": P(8)}, [d("ben", "face", 0, face="shock"), d("ivy", "face", 0, face="worried"), d("dex", "face", 0, face="shock")], life=[0, 0],
+     no_autoface=True, lens_ok=True, red=False, not_shown={"numbers": "tags", "valuable": "idiom"})
+beat(18, "park", {"ben": P(-8), "ivy": P(0), "dex": P(8)}, [d("ben", "face", 0, face="shock"), d("ivy", "face", 0, face="shock"), d("dex", "face", 0, face="shock")], life=[0, 0],
+     no_autoface=True, lens_ok=True, tagkw=dict(sfx="ui_error"), not_shown={"dead": "the tags turn blood red", "pay": "idiom"})
+beat(19, "dining_room", {"skye": [-5, 1.5, 0], "kai": [5, 1.5, 0]}, [d("skye", "face", 0, face="shock"), d("kai", "face", 0, face="worried")], life=[0, 0],
+     not_shown={"gone": "idiom"})
+RED = False
+beat(20, "park", {"oliver": P(0)}, [d("oliver", "face", 0, face="happy")], life=[0, 0], not_shown={"worthless": "idiom"})
+beat(21, "park", {"oliver": P(0)}, [d("oliver", "face", 0, face="joy"), d("oliver", "hop", "w3")], life=[0, 0], not_shown={"dead": "idiom"},
+     sfx=[["sparkle", "w1", 0.6]])
+# ---- the reversal (22-29)
+beat(22, "park", {"skye": P(-5), "kai": P(5)}, [d("skye", "face", 0, face="shock"), d("kai", "face", 0, face="shock")], life=[1, 0], not_shown={"hierarchy": "idiom", "collapsed": "idiom"})
+beat(23, "dining_room", {"skye": [-8, 1.5, 0], "kai": [4, 1.5, 0]}, [d("skye", "face", 0, face="worried"), d("kai", "face", 0, face="worried")], life=[0, 0], props=DOOR(),
+     not_shown={"mansions": "the dining room is the mansion", "locked": "they stand against the door"})
+beat(24, "park", {"ben": P(-8), "gary": P(0), "lily": P(8)}, [d("ben", "face", 0, face="happy"), d("gary", "face", 0, face="happy"), d("lily", "face", 0, face="happy")], life=[0, 0],
+     no_autoface=True, lens_ok=True, not_shown={"numbers": "tags", "wanted": "idiom", "friends": "smiles", "partners": "smiles"})
+beat(25, "park", {"ivy": P(-8), "oliver": P(0), "lily": P(8)}, [d("ivy", "face", 0, face="happy"), d("oliver", "face", 0, face="happy"), d("lily", "face", 0, face="happy")], life=[0, 0],
+     no_autoface=True, lens_ok=True, not_shown={"trusted": "idiom", "town": "the park"})
+beat(26, "dining_room", {"oliver": [-11, -3.0, 90]}, [d("oliver", "face", 0, face="worried")], life=[0, 0], props=DOOR(), sfx=[["wood_knock_0", "w5", 0.9], ["wood_knock_1", "w6", 0.9]],
+     not_shown={"evening": "idiom", "knocked": "the knock sound", "someone": "idiom"})
+beat(27, "dining_room", {"oliver": [-9, -3.0, 0], "dad": [-15, -3.0, 0]}, [d("dad", "face", 0, face="worried"), d("oliver", "face", 0, face="shock")], life=[0, 0], props=DOOR())
+beat(28, "dining_room", {"oliver": [-9, -3.0, 0], "dad": [-15, -3.0, 0]}, [d("dad", "face", 0, face="worried"), d("oliver", "face", 0, face="shock")], life=[0, 0], props=DOOR(),
+     tagkw=dict(sfx=False), not_shown={"dollars": "the $2.45M tag"})
+beat(29, "dining_room", {"oliver": [-9, -3.0, 0], "dad": [-15, -3.0, 0]}, [d("dad", "face", 0, face="cry"), d("dad", "pose", "w2", pose="both_arms_up"), d("oliver", "face", 0, face="blank")], life=[0, 0], props=DOOR(),
+     not_shown={"let": "idiom", "begged": "arms up"})
+# ---- the ending (30-37)
+beat(30, "dining_room", {"oliver": [-9, -3.0, 0], "dad": [-15, -3.0, 0]}, [d("oliver", "face", 0, face="sad"), d("dad", "face", 0, face="worried")], life=[0, 0], props=DOOR())
+beat(31, "dining_room", {"oliver": [-9, -3.0, 0], "dad": [-15, -3.0, 0]}, [d("dad", "face", 0, face="smug"), d("oliver", "face", 0, face="sad")], life=[0, 0], props=DOOR())
+beat(32, "dining_room", {"oliver": [-9, -3.0, 0], "dad": [-15, -3.0, 0]}, [d("oliver", "face", 0, face="smug"), d("dad", "face", 0, face="worried")], life=[0, 0], props=DOOR())
+beat(33, "dining_room", {"oliver": [-9, -3.0, 0], "dad": [-15, -3.0, 0]}, [d("oliver", "face", 0, face="smug"), d("dad", "face", 0, face="shock")], life=[0, 0], props=DOOR())
+beat(34, "dining_room", {"oliver": [-9, -3.0, 0], "dad": [-15, -3.0, 0]}, [d("oliver", "face", 0, face="smug"), d("dad", "hide", "w2")], life=[0, 0], props=DOOR(),
+     sfx=[["door_close_0", "w2", 1.0]], not_shown={"closed": "the door slam; the father is gone"})
+beat(35, "park", {"oliver": [-10, -5.0, 0]}, [d("oliver", "walk", 0, to=[0.5, 3.5]), d("oliver", "face", 0, face="happy")], life=[0, 0],
+     not_shown={"rich": "idiom", "mansions": "idiom", "hid": "idiom", "streets": "the park street"})
+beat(36, "park", {"oliver": P(0)}, [d("oliver", "face", 0, face="happy")], life=[0, 0], not_shown={"changed": "idiom", "number": "the tag"})
+beat(37, "park", {"oliver": P(0)}, [d("oliver", "face", 0, face="happy")], life=[0, 0], not_shown={"dollars": "the $0 tag"})
+
+def tg(b, who):
+    """the actors plus their floating tags (and any beat sign) as framing targets, so the number is always in frame"""
+    names = {s["name"] for s in b["signs"]}
+    return list(who) + ["prop:tag_" + w for w in who if "tag_" + w in names]
+for i, b in enumerate(B):
+    if b.get("not_shown") is None:
+        b.pop("not_shown", None)
+    who = list(b["place"]); n = len(b["text"].split())
+    extra = ["prop:" + s["name"] for s in b["signs"] if s.get("pos") is not None]       # fixed signs (baby tag, DATABASE)
+    if len(who) == 1:
+        sh = [dict(on=tg(b, who) + extra, size="medium", height="chest", az=0, world_az=True, at=0)]
+    elif len(who) == 2:
+        sh = [dict(on=tg(b, who) + extra, size="medium", height="chest", az=0, world_az=True, at=0),
+              dict(on=tg(b, who[:1]) + extra, size="medium", height="chest", az=0, world_az=True, at="w%d" % max(1, n // 3)),
+              dict(on=tg(b, who[1:]) + extra, size="medium", height="chest", az=0, world_az=True, at="w%d" % max(2, 2 * n // 3))]
+    else:
+        sh = [dict(on=tg(b, who), size="wide", height="chest", az=0, world_az=True, at=0)]
+    b["shots"] = sh
+B[0]["shots"] = [dict(on=tg(B[0], ["ben", "ivy"]), size="medium", height="chest", az=0, world_az=True, at=0),
+                 dict(on=tg(B[0], ["ivy", "dex"]), size="medium", height="chest", az=0, world_az=True, at="w8"),
+                 dict(on=tg(B[0], ["ben", "ivy", "dex"]), size="wide", height="chest", az=0, world_az=True, at="w12")]
+B[13]["shots"] = [dict(on=["jax", "prop:tag_jax"], size="medium", height="chest", az=0, world_az=True, at=0),
+                  dict(on=["jax", "prop:tag_jax"], size="close", height="chest", az=0, world_az=True, at="w5")]
+B[26]["shots"] = [dict(on=["oliver"], size="medium", height="chest", az=0, world_az=True, at=0, side=True)]
+B[26]["shots"] = [dict(on=["oliver", "prop:door"], size="wide", height="chest", az=0, world_az=True, at=0, side=True)]
+B[34]["shots"] = [dict(on=["oliver", "prop:tag_oliver"], size="medium", height="chest", az=0, world_az=True, at=0),
+                  dict(on=["oliver", "prop:door"], size="wide", height="chest", az=0, world_az=True, at="w2")]
+B[35]["shots"] = [dict(on=["oliver", "prop:tag_oliver"], size="wide", height="chest", az=0, world_az=True, at=0, follow=True),
+                  dict(on=["oliver", "prop:tag_oliver"], size="wide", height="chest", az=0, world_az=True, at="w8", follow=True)]
+assert len(B) == len(T), (len(B), len(T))
+p["beats"] = B
+json.dump(p, open(clip + "/plan.json", "w", encoding="utf8"), indent=1)
+print("beats", len(B))

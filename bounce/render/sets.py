@@ -1232,9 +1232,13 @@ def _sign(p, fps):
     t.parent = root
     root.location = (x, y, z)
     s0 = p.get("show", 0.0)
-    for (tt, sc) in ((max(0.0, s0 - 0.01), 0.001), (s0, 0.2), (s0 + 0.12, 1.2), (s0 + 0.22, 1.0)):
-        root.scale = (sc, sc, sc)
-        root.keyframe_insert("scale", frame=int(round(tt * fps)) + 1)
+    if s0 > 0:                                    # a sign that is there from the start of the beat is just there (price tags)
+        for (tt, sc) in ((max(0.0, s0 - 0.01), 0.001), (s0, 0.2), (s0 + 0.12, 1.2), (s0 + 0.22, 1.0)):
+            root.scale = (sc, sc, sc)
+            root.keyframe_insert("scale", frame=int(round(tt * fps)) + 1)
+    for tt, fx, fy in p.get("follow", []):        # "over": an actor who moves carries the sign with him
+        root.location = (fx, fy, z)
+        root.keyframe_insert("location", frame=int(round(tt * fps)) + 1)
     return root
 
 

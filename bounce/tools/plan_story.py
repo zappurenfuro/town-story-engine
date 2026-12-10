@@ -856,12 +856,19 @@ def build_beat(plan, i):
             pos = (o.value("root.x", show), o.value("root.y", show), sg.get("z", 6.4))
         else:
             pos = tuple((list(sg.get("pos", [0, 0, 6])) + [6.0])[:3])
+        follow = []
+        if sg.get("over") in actors:                 # a mover carries his sign: sample his root every 0.1 s
+            o = actors[sg["over"]]
+            pts = [(k * 0.1, o.value("root.x", k * 0.1), o.value("root.y", k * 0.1)) for k in range(int(dur / 0.1) + 2)]
+            if max(abs(q[1] - pts[0][1]) + abs(q[2] - pts[0][2]) for q in pts) > 0.4:
+                follow = pts
         vis = [[0.0, show <= 0.0]] + ([[show, True]] if show > 0 else [])
         if "hide" in sg:
             vis.append([at(sg["hide"]), False])
         S.props.append(dict(kind="sign", text=sg["text"], pos=pos, vis=vis, show=show, color=sg.get("color", "#facc15"),
-                            size=sg.get("size", 1.0), name="sign"))
-        S.effect(show, "sfx", name=sg.get("sfx", "ding"), gain=0.5)
+                            size=sg.get("size", 1.0), name=sg.get("name", "sign"), follow=follow))     # "name": unique, so shots can frame "prop:<name>"
+        if sg.get("sfx", "ding"):                                                         # "sfx": false = silent (price tags every beat)
+            S.effect(show, "sfx", name=sg.get("sfx", "ding"), gain=sg.get("sfx_gain", 0.5))
     for pr in b.get("props", []):
         if pr.get("prop"):                           # prop library: {"prop": "cookie_jar", "on": "dining_table", "x"}
             if pr.get("on"):
@@ -928,6 +935,9 @@ def build_beat(plan, i):
                         pn = n[5:].lower()
                         for pr in S.props:
                             if pn in ((pr.get("name") or "").lower(), (pr.get("prop") or "").lower()):
+                                if pr.get("kind") == "sign":              # a floating sign: panel size from its text
+                                    sz_ = pr.get("size", 1.0)
+                                    return dict(pos=pr["pos"], size=(max(2.0, 0.85 * len(str(pr["text"])) * sz_ + 1.0), 0.3, 1.7 * sz_ + 0.3), yaw=0)
                                 return dict(pos=pr["pos"], size=pr["size"], yaw=pr.get("yaw", 0))
                         raise ValueError("beat %d: shot on unknown prop %r" % (i, n))
                     return actors[n]
