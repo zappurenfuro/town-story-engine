@@ -186,6 +186,30 @@ def _face_problems(S, fps=4, near=14.0, limit=55.0):
     each other is the classic bug). Flags a pair when either one is turned > `limit` deg off the other for 0.75 s+."""
     cast = [a for a in S.actors if not getattr(a, "extra", False) and not a.name.startswith("_")]
     out, n = [], int(S.duration * fps)
+    if getattr(S, "lens_ok", False):                 # beat says they look at the camera on purpose (it is someone's POV)
+        return out
+    if len(cast) > 2:                                # a group: each person only has to face one neighbour
+        for a in cast:
+            bad = 0
+            for k in range(n):
+                t = k / fps
+                if not a.visible_at(t) or a.bounds(t)["head"][2] < 4.2 or a.value("lleg.swing", t) > 45:
+                    continue
+                best = 999.0
+                for o in cast:
+                    if o is a or not o.visible_at(t):
+                        continue
+                    ax, ay = a.value("root.x", t), a.value("root.y", t)
+                    dx, dy = o.value("root.x", t) - ax, o.value("root.y", t) - ay
+                    if 0.5 < math.hypot(dx, dy) < near:
+                        f = a.forward(t)
+                        v = _norm([dx, dy, 0.0])
+                        best = min(best, math.degrees(math.acos(max(-1, min(1, f[0] * v[0] + f[1] * v[1])))))
+                if best != 999.0 and best > limit:
+                    bad += 1
+            if bad >= 3:
+                out.append("FACE: %s stands in a group but looks at nobody (plan: place yaw / autoface; lens_ok for a POV beat)" % a.name)
+        return out
     for i, a in enumerate(cast):
         for b in cast[i + 1:]:
             bad = {a.name: 0, b.name: 0}
@@ -222,6 +246,8 @@ def _stare_problems(S, near=14.0):
     """RULE STARE: a single shot of a person who is turned < 20 deg from the lens while someone stands next to them
     off-screen reads as 'looking at the camera, not at each other'. Open on a two-shot or use a 3/4 view (world_az)."""
     out = []
+    if getattr(S, "lens_ok", False):
+        return out
     cuts = sorted(S.cuts, key=lambda c: c[0])
     cast = [a for a in S.actors if not getattr(a, "extra", False) and not a.name.startswith("_")]
     for k, (t0, cam) in enumerate(cuts):

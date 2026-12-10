@@ -516,6 +516,7 @@ def build_beat(plan, i):
     S = anim.Scene("beat_%02d" % i, duration=(f1 - f0) / FPS, set_name=b.get("set", "baseplate"))
     if b.get("look"):
         S.look = b["look"]
+    S.lens_ok = bool(b.get("lens_ok"))
     cast = plan.p["cast"]
     who = set(b.get("place", {})) | {d["who"] for d in b.get("do", []) if "who" in d}
     actors = {}

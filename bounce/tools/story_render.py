@@ -31,6 +31,7 @@ ap.add_argument("--quality", default=None)
 ap.add_argument("--segs", default=None)
 ap.add_argument("--only-post", action="store_true")
 ap.add_argument("--ambience", action="store_true", help="add per-set ambience beds (off by default: user 2026-11-18)")
+ap.add_argument("--segdir", default="segs", help="folder (inside the clip) for segment frames: use segs_final for finals so previews never overwrite them")
 ap.add_argument("--jobs", type=int, default=3, help="segments rendered at the same time")
 ap.add_argument("--grade", default="vivid", help="colour grade preset from grade.py, or none")
 ap.add_argument("--music-db", default="21", help="music bed level under the voice, dB")
@@ -43,12 +44,20 @@ spec.loader.exec_module(story)
 FPS = story.FPS
 segs = list(range(len(story.SEGMENTS))) if not args.segs else [int(s) for s in args.segs.split(",")]
 
+import time
+_T0 = time.time()
+
+
+def _lap(what):
+    print("[time] %-22s %6.1fs" % (what, time.time() - _T0), flush=True)
+
+
 # ------------------------------------------------------------------ 1. render segments
 if not args.only_post:
     from concurrent.futures import ThreadPoolExecutor
 
     def render_seg(i):
-        out = os.path.join(clip, "segs", str(i))
+        out = os.path.join(clip, args.segdir, str(i))
         cmd = [sys.executable, os.path.join(B, "run.py"), os.path.join(clip, "story.py"), "--fps", str(FPS),
                "--res", args.res, "--samples", str(args.samples), "--sheet-only", "--out", out]
         if args.quality:
@@ -66,6 +75,7 @@ if not args.only_post:
     if not all(results):
         sys.exit(1)
 
+_lap("segments rendered")
 # ------------------------------------------------------------------ 2. join frames
 fdir = os.path.join(clip, "frames")
 os.makedirs(fdir, exist_ok=True)
@@ -76,12 +86,12 @@ sfx, pairs, amb = [], [], []
 prev_set = None
 for i, (name, t0, t1, set_name, fn) in enumerate(story.SEGMENTS):
     f0, f1 = story.frames_of(t0, t1)
-    src = sorted(glob.glob(os.path.join(clip, "segs", str(i), "frames", "*.png")))
+    src = sorted(glob.glob(os.path.join(clip, args.segdir, str(i), "frames", "*.png")))
     if len(src) != f1 - f0:
         print("segment %d has %d frames, expected %d" % (i, len(src), f1 - f0))
     for k, s in enumerate(src[: f1 - f0]):
         pairs.append((s, os.path.join(fdir, "%04d.png" % (f0 + k + 1))))
-    bake = json.load(open(os.path.join(clip, "segs", str(i), "bake.json")))
+    bake = json.load(open(os.path.join(clip, args.segdir, str(i), "bake.json")))
     base = f0 / FPS
     fx, bed = foley.segment(bake, base, set_name, prev_set)
     sfx += fx
@@ -101,6 +111,7 @@ sfx.sort(key=lambda e: e[0])
 json.dump(sfx, open(os.path.join(clip, "sfx.json"), "w"))
 json.dump(amb, open(os.path.join(clip, "amb.json"), "w"))
 
+_lap("joined + graded")
 # ------------------------------------------------------------------ 3. word captions (one word at a time, lowercase)
 tm = json.load(open(os.path.join(clip, "timings.json")))
 words, times = tm["words"], tm["times"]
@@ -118,6 +129,7 @@ for k, w in enumerate(words):
 data = dict(fps=FPS, captions=caps, effects=[])
 post.captions(fdir, data)
 
+_lap("captions")
 # ------------------------------------------------------------------ 4. audio + encode
 subprocess.run([sys.executable, os.path.join(ROOT, "audio_tools", "mix.py"), "%.3f" % tm["duration"]], cwd=clip,
                check=True, env=dict(os.environ, MUSIC_DB=args.music_db))
@@ -127,4 +139,5 @@ post.encode(fdir, silent, FPS)
 out = os.path.join(clip, "out.mp4")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", silent, "-i", os.path.join(clip, "audio", "final_audio.wav"),
                 "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", out], check=True)
+_lap("audio + encode")
 print("done ->", out)

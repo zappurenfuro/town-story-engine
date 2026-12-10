@@ -1033,6 +1033,35 @@
    "need": [
     "prop:jar"
    ]
+  },
+  {
+   "words": [
+    "card",
+    "cards"
+   ],
+   "need": [
+    "held:black_card",
+    "prop:black_card"
+   ]
+  },
+  {
+   "words": [
+    "paper",
+    "program"
+   ],
+   "need": [
+    "held:document",
+    "prop:document"
+   ]
+  },
+  {
+   "words": [
+    "curtains",
+    "curtain"
+   ],
+   "need": [
+    "prop:curtains"
+   ]
   }
  ]
 }

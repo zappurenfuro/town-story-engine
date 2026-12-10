@@ -200,6 +200,32 @@ def park_bench(k):
         k.box((0.22, 0.22, 1.5), (sx, -0.8, 2.1), metal, bevel=0.03)
 
 
+def black_card(k):
+    """The black card: a thin matte-black card with a gold border, a gold seal and a stripe."""
+    k.box((1.0, 0.04, 0.62), (0, 0, 0.31), "#0b0b0f", bevel=0.02)
+    k.box((1.04, 0.03, 0.05), (0, 0, 0.6), "#d4af37", bevel=0.0)
+    k.box((1.04, 0.03, 0.05), (0, 0, 0.04), "#d4af37", bevel=0.0)
+    k.cyl(0.13, 0.05, (-0.25, -0.02, 0.34), "#d4af37", rot=(90, 0, 0), sides=12)
+    k.box((0.42, 0.045, 0.06), (0.2, -0.02, 0.22), "#6b7280", bevel=0.0)
+
+
+def document(k):
+    """An official form: white sheet, red header band, grey text lines, red stamp, folder tab."""
+    k.box((1.1, 0.04, 1.5), (0, 0, 0.75), "#f8fafc", bevel=0.01)
+    k.box((1.1, 0.05, 0.28), (0, -0.01, 1.3), "#b91c1c", bevel=0.0)
+    for i in range(5):
+        k.box((0.8, 0.045, 0.06), (0, -0.01, 0.95 - i * 0.18), "#94a3b8", bevel=0.0)
+    k.cyl(0.14, 0.05, (0.3, -0.02, 0.2), "#dc2626", rot=(90, 0, 0), sides=12)
+
+
+def curtains(k):
+    """A window with closed curtains: rod and two plum panels with folds."""
+    k.cyl(0.1, 8.4, (0, 0, 6.6), "#d4af37", rot=(0, 90, 0))
+    for sx in (-1, 1):
+        for j in range(4):
+            k.box((0.95, 0.35, 6.2), (sx * (0.5 + j * 0.95), 0.05 * (j % 2), 3.4), "#6d28d9" if j % 2 else "#5b21b6", bevel=0.05)
+
+
 def memory_orb(k):
     """A glowing memory: a warm orb with a bright core and a thin ring."""
     k.sphere(0.5, (0, 0, 0.5), "#ffcf5a", emit=3.0)
@@ -672,7 +698,7 @@ def finish_ribbon(k):
 
 
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
-    "controller mug knife soda toothbrush ticket remote remote_floor cookie bread park_bench teddy sneakers memory_orb memory_jar pizza_slice homework homework_desk lamp "
+    "controller mug knife soda toothbrush ticket remote remote_floor cookie bread black_card document curtains park_bench teddy sneakers memory_orb memory_jar pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
