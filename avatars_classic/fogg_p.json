@@ -1,0 +1,20 @@
+{
+  "name": "fogg_p",
+  "role": "fogg, turned purple by the Trion",
+  "height": 1.2,
+  "body_colors": {
+    "head": "#8b5cf6",
+    "torso": "#8b5cf6",
+    "left_arm": "#8b5cf6",
+    "right_arm": "#8b5cf6",
+    "left_leg": "#8b5cf6",
+    "right_leg": "#8b5cf6"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    120285082486114,
+    129917196677493
+  ],
+  "shirt": "C:\\Users\\USER\\Downloads\\TownStoryEngine\\my-notes\\purple_shirt.png",
+  "pants": "C:\\Users\\USER\\Downloads\\TownStoryEngine\\my-notes\\purple_pants.png"
+}

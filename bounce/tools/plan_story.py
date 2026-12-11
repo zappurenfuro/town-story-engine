@@ -29,7 +29,7 @@ plan.json
 Verbs: walk run scurry carry (to [x,y], "stop": false keeps walking), fall (face, direction), fall_back,
 drop (height: falls out of the sky, impact at "at"), sink (to/by, slam), pop (out of the floor), slide (dist, after a fall), backwards (dist, dur), get_up,
 help_up (target), jump (dx, dy, height), hop, pose (pose, face), look (turn, nod), nod, shock, wave (side),
-point (xy), face (face), turn (yaw), alive (until), hide, show, sfx (name, gain), hold (item), sit (on), stand,
+point (xy), face (face), turn (yaw), alive (until), hide, show, sfx (name, gain), hold (item), sit (on; "seated": true = already seated at t=0; "sway": 0-1 idle rocking, default 0.35), stand,
 lie, sleep (on: bed), eat (item, until), ride (to, until), give (to, item). See STORY_PIPELINE "Using the set".
 Actors with no actions in a beat stay alive (breathing). Shots: omitted -> automatic coverage (a cut every
 <= 2.2 s, size/angle variety, follow on walkers, a low kick shot on every fall, a punch on reactions).
@@ -684,10 +684,12 @@ def build_beat(plan, i):
             else:
                 st_ = propinfo.seat(b.get("set", "baseplate"), on, S.props)
             st_["box"] = False
-            done = SI.sit(a, t, seat=st_, scene=S, face=d.get("face"))
+            # "seated": true = already sitting when the beat starts (the same people continue from the previous beat):
+            # the sit-down finishes before t=0, so nothing re-sits at every cut
+            done = SI.sit(a, -1.6 if d.get("seated") else t, seat=st_, scene=S, face=d.get("face"))
             if on.startswith("swing"):
                 done = U.hold_ropes(a, done)
-            SI.sit_idle(a, done, at(d["until"]) if "until" in d else dur)
+            SI.sit_idle(a, done, at(d["until"]) if "until" in d else dur, amp=d.get("sway", 0.35))   # "sway": 0 = dead still, 1 = full rock
             reactions.append((t, a))
         elif verb == "stand":
             SI.stand_up(a, t, face=d.get("face"))

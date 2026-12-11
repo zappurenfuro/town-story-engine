@@ -109,7 +109,7 @@ caps = []
 for k, w in enumerate(words):
     t0 = times[k][0]
     t1 = times[k + 1][0] if k + 1 < len(words) else tm["duration"]
-    text = w.strip('".,!?;:\u00bf\u00a1').lower()
+    text = w.strip('".,!?;:\u00bf\u00a1\u2026').lower()
     if text:
         caps.append([t0, t1, text, "word"])
 data = dict(fps=FPS, captions=caps, effects=[])

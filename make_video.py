@@ -160,6 +160,14 @@ def cmd_check(a):
                 print("beat %2d picture waiver %r: %s   <- show the user" % (i, word, why))
             for x in warn:
                 print("beat %2d picture warning: %s" % (i, x))
+    if os.path.exists(pp):                  # story-level lint: dead air, re-sitting, repeated shots, handled items
+        import story_lint
+        tp = os.path.join(d, "timings.json")
+        for i, tag, msg in story_lint.check(json.load(open(pp, encoding="utf8")), st.SEGMENTS,
+                                            json.load(open(tp, encoding="utf8")) if os.path.exists(tp) else None):
+            if not msg.startswith("warning"):
+                bad += 1
+            print("beat %2d %s: %s" % (i, tag, msg))
     for i, seg in enumerate(st.SEGMENTS):
         name, t0, t1, set_name = seg[:4]
         os.environ["SEG"] = str(i)
@@ -193,6 +201,10 @@ def _render(a, extra):
         extra = extra + ["--segs", a.segs]
     if getattr(a, "music_db", None):
         extra = extra + ["--music-db", a.music_db]
+    pp = os.path.join(d, "plan.json")      # look upgrade (bounce/render/polish.py): --polish, else plan.json "polish", else off
+    pol = getattr(a, "polish", None) or (json.load(open(pp, encoding="utf8")).get("polish") if os.path.exists(pp) else None)
+    if pol:
+        os.environ["POLISH"] = pol
     subprocess.run([sys.executable, os.path.join(B, "tools", "story_render.py"), d] + extra, check=True)
 
 
@@ -243,6 +255,7 @@ def main():
     ap.add_argument("--jobs", default=None)
     ap.add_argument("--segs", default=None, help="preview/final: only these beats, e.g. 4,5,12 (re-render just what changed)")
     ap.add_argument("--music-db", default=None, help="preview/final: music bed level under the voice (dB, higher = quieter)")
+    ap.add_argument("--polish", default=None, help="preview/final: look upgrade none|soft|soft_outline|toon (default: plan.json \"polish\", else none)")
     ap.add_argument("--redo", action="store_true", help="voice: make a new voice even if one exists")
     ap.add_argument("--final", action="store_true", help="demo: full quality 1080x1920")
     a = ap.parse_args()

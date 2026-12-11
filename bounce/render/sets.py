@@ -89,6 +89,17 @@ LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long sha
     ambient=dict(color="#b48ad8", strength=0.55),
     sky=[(0.0, "#ffcf8a"), (0.05, "#ff9a62"), (0.2, "#e2607a"), (0.55, "#6a4aa8"), (1.0, "#2d2a6e")],
     clouds=[(0.5, "#d9879a"), (0.75, "#ffd2a8")])
+LOOKS["trion"] = dict(         # the green hour: a sickly teal-green wash, cold shadows, no warm sun (the third sector of the clock)
+    exposure=-0.25, sat=0.95, contrast=0.18, lift=(0.0, 0.02, 0.01),
+    bloom=0.5, bloom_threshold=0.85, bloom_size=0.6,
+    haze=dict(color="#0e5a34", start=8.0, scale=40.0, max=0.5),
+    dof=((16.0, 0.0), (10.0, 3.0), (5.5, 5.5)),
+    sun=dict(energy=0.0, elev=40.0, az=-30.0, color="#7dffb0", angle=4.0, shadow=False),
+    ambient=dict(color="#4fe08c", strength=0.55), lights=0.5,
+    sky=[(0.0, "#7fd9a8"), (0.15, "#2fa869"), (0.5, "#146a40"), (1.0, "#05301c")],
+    clouds=[(0.5, "#2fbf72"), (0.75, "#8cffbd")])
+LOOKS["trion_out"] = dict(LOOKS["trion"], exposure=0.45, ambient=dict(color="#6dffa8", strength=1.25), lights=0.8,   # the green hour outdoors: bright enough to read dark clothes
+                          sun=dict(energy=0.9, elev=50.0, az=-30.0, color="#a7ffd0", angle=4.0, shadow=False))
 LOOKS["aerial"] = dict(LOOKS["day"], haze=None,
                        dof=((18.0, 0.0), (10.0, 0.0), (5.5, 0.0)))     # high aerials: no haze wash, no blur
 SET_LOOK = {"baseplate": "day", "baseplate_night": "night", "driveway": "day", "interior": "interior",

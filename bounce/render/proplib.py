@@ -494,6 +494,231 @@ def laptop(k):
     k.box((2.15, 0.05, 1.35), (0, -0.63, 0.95), "#0b1220", emit=0.4, bevel=0.0)
 
 
+def cake(k):
+    """A birthday cake: white plate, two pink-and-cream tiers, berries, three candles with flames."""
+    k.cyl(1.35, 0.1, (0, 0, 0.05), "#f8fafc", sides=24, bevel=0.02)
+    k.cyl(1.05, 0.7, (0, 0, 0.45), "#fde68a", sides=24, bevel=0.04)
+    k.cyl(1.07, 0.16, (0, 0, 0.82), "#f9a8d4", sides=24, bevel=0.03)
+    k.cyl(0.7, 0.55, (0, 0, 1.18), "#fbcfe8", sides=24, bevel=0.04)
+    k.cyl(0.72, 0.12, (0, 0, 1.5), "#f9a8d4", sides=24, bevel=0.03)
+    for a in range(6):
+        k.sphere(0.13, (math.cos(a * 1.05) * 0.5, math.sin(a * 1.05) * 0.5, 1.62), "#dc2626")
+    for x in (-0.25, 0.0, 0.25):
+        k.box((0.09, 0.09, 0.5), (x, 0.0, 1.8), ("#60a5fa", "#fef08a", "#f472b6")[int(x * 4) % 3], bevel=0.0)
+        k.sphere(0.09, (x, 0.0, 2.12), "#ffb347", emit=6.0)
+
+
+def cake_plain(k):
+    """A small plain one-candle cake on a paper plate (the original father's, eaten alone)."""
+    k.cyl(1.2, 0.08, (0, 0, 0.04), "#d1d5db", sides=24, bevel=0.02)
+    k.cyl(0.85, 0.6, (0, 0, 0.4), "#92400e", sides=24, bevel=0.04)
+    k.cyl(0.88, 0.14, (0, 0, 0.74), "#f5f5f4", sides=24, bevel=0.03)
+    k.box((0.09, 0.09, 0.45), (0, 0, 1.0), "#f5f5f4", bevel=0.0)
+
+
+
+
+
+
+
+
+
+
+def _xz(a_deg, r, cx=0.0, cz=0.0):
+    a = math.radians(a_deg)
+    return cx + r * math.cos(a), cz + r * math.sin(a)
+
+
+def _radial(k, a_deg, r0, r1, w, y, color, cx=0.0, cz=0.0, emit=0.0, th=0.05):
+    """A thin strip in the x-z plane from radius r0 to r1 at angle a (0 = +x, 90 = up)."""
+    x, z = _xz(a_deg, (r0 + r1) / 2, cx, cz)
+    k.box((r1 - r0, th, w), (x, y, z), color, rot=(0, -a_deg, 0), emit=emit, bevel=0.0)
+
+
+def _phone(k, buttons):
+    """Hero incoming-call screen (portrait, faces +y): bezel, status bar, ringing avatar, glowing buttons with icons."""
+    k.box((4.4, 0.3, 8.0), (0, 0, 4.0), "#0b0a12", bevel=0.28, rough=0.35)                    # body
+    k.box((4.0, 0.12, 7.6), (0, 0.1, 4.0), "#1b1a2b", bevel=0.2, rough=0.25)                  # screen
+    k.box((4.0, 0.125, 2.6), (0, 0.1, 6.35), "#27244a", bevel=0.2, rough=0.3)                  # lighter header wash
+    k.box((0.9, 0.05, 0.1), (0, 0.2, 7.72), "#05040a", bevel=0.04)                             # speaker slot
+    for x in (-0.15, 0.15): k.sphere(0.06, (x + 0.75, 0.2, 7.72), "#111827")                   # camera dots
+    for i in range(3):                                                                         # signal bars
+        k.box((0.1, 0.05, 0.14 + 0.1 * i), (-1.5 + i * 0.16, 0.2, 7.3 + 0.07 * i), "#e5e7eb", bevel=0.0)
+    k.box((0.5, 0.05, 0.22), (1.55, 0.2, 7.33), "#e5e7eb", bevel=0.03)                         # battery
+    k.box((0.38, 0.06, 0.14), (1.57, 0.21, 7.33), "#4ade80", bevel=0.0, emit=0.5)
+    for rr, em in ((1.55, 0.25), (1.28, 0.45), (1.02, 0.7)):                                  # ringing ripples
+        k.torus(rr, 0.025, (0, 0.18, 5.9), "#818cf8", rot=(90, 0, 0), seg=40, ring=6, emit=em)
+    k.cyl(0.85, 0.1, (0, 0.2, 5.9), "#475569", rot=(90, 0, 0), sides=32, bevel=0.02)         # avatar disc
+    k.sphere(0.27, (0, 0.28, 6.1), "#cbd5e1", scale=(1, 0.5, 1))                               # head
+    k.sphere(0.5, (0, 0.28, 5.55), "#cbd5e1", scale=(1, 0.45, 0.62))                           # shoulders
+    k.box((2.5, 0.06, 0.62), (0, 0.2, 4.3), "#0f0e17", bevel=0.18)                             # name plate (text sits on it)
+    k.box((1.1, 0.06, 0.07), (0, 0.2, 3.7), "#4b5563", bevel=0.0)                              # "mobile" hint line
+    for x, c, icon in buttons:
+        em = 1.6 if icon == "share" else 0.8
+        k.torus(0.66, 0.045, (x, 0.2, 1.5), c, rot=(90, 0, 0), seg=36, ring=8, emit=em)       # glow ring
+        k.cyl(0.58, 0.1, (x, 0.2, 1.5), c, rot=(90, 0, 0), sides=32, emit=em * 0.55)          # button
+        k.cyl(0.46, 0.04, (x, 0.28, 1.5), c, rot=(90, 0, 0), sides=32, emit=em * 0.25)        # inner dish
+        if icon == "end":                                                                      # handset, hung up
+            k.box((0.62, 0.05, 0.14), (x, 0.32, 1.5), "#ffffff", rot=(0, 0, 0), bevel=0.04)
+            k.box((0.2, 0.05, 0.22), (x - 0.27, 0.32, 1.57), "#ffffff", bevel=0.04)
+            k.box((0.2, 0.05, 0.22), (x + 0.27, 0.32, 1.57), "#ffffff", bevel=0.04)
+        elif icon == "take":                                                                   # handset, picked up
+            k.box((0.1, 0.05, 0.62), (x, 0.32, 1.5), "#ffffff", rot=(0, 25, 0), bevel=0.04)
+            k.box((0.22, 0.05, 0.2), (x - 0.08, 0.32, 1.78), "#ffffff", bevel=0.04)
+            k.box((0.22, 0.05, 0.2), (x + 0.08, 0.32, 1.22), "#ffffff", bevel=0.04)
+        else:                                                                                  # the share glyph: three nodes, two links
+            for dx, dz in ((-0.2, 0.0), (0.18, 0.18), (0.18, -0.18)):
+                k.sphere(0.1, (x + dx, 0.32, 1.5 + dz), "#ffffff", emit=1.5)
+            k.box((0.4, 0.04, 0.04), (x, 0.31, 1.59), "#ffffff", rot=(0, -25, 0), bevel=0.0)
+            k.box((0.4, 0.04, 0.04), (x, 0.31, 1.41), "#ffffff", rot=(0, 25, 0), bevel=0.0)
+    k.box((1.3, 0.05, 0.08), (0, 0.2, 0.34), "#e5e7eb", bevel=0.03)                            # home bar
+    k.box((0.08, 0.3, 0.9), (-2.22, 0, 5.6), "#1f2937", bevel=0.03)                            # side keys
+    k.box((0.08, 0.3, 0.6), (2.22, 0, 6.3), "#1f2937", bevel=0.03)
+    k.box((0.14, 0.04, 6.4), (-1.0, 0.17, 4.0), "#ffffff", rot=(0, 18, 0), emit=0.06, bevel=0.0)  # glass sheen
+
+
+def call_ui(k):
+    _phone(k, ((-1.35, "#dc2626", "end"), (0.0, "#16a34a", "take"), (1.35, "#8b5cf6", "share")))
+
+
+def call_ui2(k):
+    _phone(k, ((-0.95, "#dc2626", "end"), (0.95, "#16a34a", "take")))
+
+
+def pillow(k):
+    """A big soft pillow: puffy body, blue band with stitching, piping, a tufted button, four tassels, small stars."""
+    k.sphere(1.0, (0, 0, 0.55), "#f8fafc", scale=(2.05, 1.3, 0.55), rough=0.9)                  # the puff
+    k.box((3.5, 2.2, 0.55), (0, 0, 0.5), "#f1f5f9", bevel=0.28, rough=0.9)                      # fuller body
+    k.box((4.04, 0.62, 0.84), (0, 0, 0.52), "#93c5fd", bevel=0.24, rough=0.85)                  # blue band
+    for s in (-0.34, 0.34):
+        k.box((4.06, 0.04, 0.86), (0, s, 0.53), "#eff6ff", bevel=0.0, rough=0.9)                # stitching
+    for sx in (-1, 1):                                                                          # piping on the ends
+        k.box((0.1, 2.5, 0.12), (sx * 2.0, 0, 0.55), "#3b82f6", bevel=0.05, rough=0.8)
+    k.sphere(0.2, (0, 0, 0.98), "#3b82f6", scale=(1, 1, 0.7), rough=0.7)                        # tufted button
+    for a in range(0, 180, 45):
+        k.box((1.25, 0.05, 0.03), (0, 0, 0.92), "#cbd5e1", rot=(0, 0, a), bevel=0.0)           # creases from the button
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            c = (sx * 2.0, sy * 1.15, 0.45)
+            k.sphere(0.2, c, "#2563eb", rough=0.7)                                              # tassels
+            k.cyl(0.05, 0.4, (c[0] + sx * 0.12, c[1] + sy * 0.12, 0.28), "#1d4ed8", rot=(sy * 20, sx * 20, 0), sides=8)
+    for i in range(6):                                                                          # little stars on the white
+        sx = -1 if i < 3 else 1
+        k.sphere(0.07, (sx * (0.9 + (i % 3) * 0.28), (-1) ** i * 0.9, 0.84), "#93c5fd", scale=(1, 1, 0.5))
+
+
+def trion_eye(k):
+    """The Trion, hero prop (faces +y, apex up): layered housing with an emissive trim, circuit traces to a corner node
+    at each vertex, an eye with eyelids, iris rings and a slit pupil, glyph ticks on the edges, a ray crown, floating shards."""
+    zc, R = 2.2, 2.7
+    def tri(r, front, h, col, emit=0.0, rough=0.5):
+        k.cyl(r, h, (0, front - h / 2, zc), col, rot=(90, 0, 0), sides=3, emit=emit, rough=rough, bevel=0.04)
+    for rr, em in ((3.3, 0.9), (3.75, 0.55), (4.2, 0.3)):                                          # soft rings behind, no big plate
+        k.torus(rr, 0.035, (0, -0.5, zc), "#22c55e", rot=(90, 0, 0), seg=60, ring=6, emit=em)
+    tri(R + 0.25, 0.0, 0.5, "#06150d", rough=0.3)                                                # dark housing
+    tri(R, 0.05, 0.5, "#22c55e", emit=2.8)                                                       # glowing trim
+    tri(R - 0.17, 0.1, 0.5, "#0a2a19", rough=0.35)                                               # panel
+    tri(R - 0.55, 0.14, 0.5, "#4ade80", emit=3.2)                                                # inner trim line
+    tri(R - 0.62, 0.17, 0.5, "#06180f", rough=0.3)                                               # glass base
+    tri(R - 1.05, 0.2, 0.5, "#0d3f26", rough=0.2)                                                # inner glass
+    for a in (90, 210, 330):                                                                     # corner nodes with sockets
+        x, z = _xz(a, R - 0.05, 0, zc)
+        k.cyl(0.3, 0.14, (x, 0.12, z), "#052e16", rot=(90, 0, 0), sides=6, bevel=0.02)
+        k.sphere(0.17, (x, 0.24, z), "#86efac", emit=4.0)
+    for a in (90, 210, 330):                                                                     # circuit traces to the eye, with nodes
+        _radial(k, a, 0.75, R - 0.45, 0.07, 0.25, "#4ade80", 0, zc, emit=2.4)
+        _radial(k, a + 14, 1.15, 1.8, 0.05, 0.25, "#22c55e", 0, zc, emit=1.6)
+        _radial(k, a - 14, 1.15, 1.8, 0.05, 0.25, "#22c55e", 0, zc, emit=1.6)
+        x, z = _xz(a, 1.35, 0, zc)
+        k.sphere(0.07, (x, 0.27, z), "#bbf7d0", emit=3.5)
+    for e in range(3):                                                                           # glyph ticks along each edge
+        a0, a1 = 90 + e * 120, 210 + e * 120
+        (x0, z0), (x1, z1) = _xz(a0, R - 0.36, 0, zc), _xz(a1, R - 0.36, 0, zc)
+        for i in range(1, 8):
+            f = i / 8.0
+            k.box((0.05, 0.04, 0.12 + 0.1 * ((i * 5 + e) % 3)), (x0 + (x1 - x0) * f, 0.21, z0 + (z1 - z0) * f), "#86efac", emit=1.8, bevel=0.0, rot=(0, 0, 0))
+    ez = zc - 0.12                                                                               # --- the eye
+    k.sphere(1.0, (0, 0.34, ez), "#e6fff0", scale=(1.25, 0.2, 0.72), emit=2.0)                  # sclera
+    k.cyl(0.62, 0.1, (0, 0.5, ez), "#16a34a", rot=(90, 0, 0), sides=40, emit=3.2, bevel=0.0)    # iris
+    k.torus(0.55, 0.045, (0, 0.55, ez), "#bbf7d0", rot=(90, 0, 0), seg=40, ring=6, emit=3.5)
+    k.cyl(0.42, 0.06, (0, 0.56, ez), "#14532d", rot=(90, 0, 0), sides=40, emit=0.6, bevel=0.0)  # dark iris ring
+    k.torus(0.34, 0.035, (0, 0.6, ez), "#4ade80", rot=(90, 0, 0), seg=36, ring=6, emit=3.0)
+    for a in range(0, 360, 30):                                                                  # iris rays
+        _radial(k, a, 0.38, 0.55, 0.04, 0.58, "#86efac", 0, ez, emit=2.4)
+    k.sphere(0.2, (0, 0.62, ez), "#020a05", scale=(0.34, 0.2, 1.75))                            # slit pupil
+    k.sphere(0.07, (0.18, 0.7, ez + 0.2), "#ffffff", emit=5.0)                                      # glint
+    k.sphere(1.0, (0, 0.5, ez + 0.52), "#06150d", scale=(1.38, 0.24, 0.3), rough=0.35)          # upper lid
+    k.sphere(1.0, (0, 0.5, ez - 0.5), "#06150d", scale=(1.3, 0.22, 0.26), rough=0.35)           # lower lid
+    for i, a in enumerate(range(0, 360, 20)):                                                    # ray crown behind the housing
+        L = 0.9 if i % 2 else 0.55
+        _radial(k, a + 10, R + 0.75, R + 0.75 + L, 0.1 if i % 2 else 0.07, -0.2, "#22c55e", 0, zc, emit=2.0)
+    for i, (a, r) in enumerate(((20, 3.7), (110, 3.55), (200, 3.8), (295, 3.6), (65, 4.2))):    # floating shards
+        x, z = _xz(a, r, 0, zc)
+        k.cyl(0.26, 0.07, (x, 0.0, z), "#4ade80", rot=(90, 0, a * 2), sides=3, emit=2.4, bevel=0.0)
+
+
+def clock_tower(k):
+    """Town clock tower (faces +y): stone base with courses, arched belfry, a dial split into day / night / Trion thirds."""
+    def course(z, w, c): k.box((w, w * 1.0, 0.06), (0, 0, z), c, bevel=0.0)
+    k.box((5.4, 5.4, 0.4), (0, 0, 0.2), "#64748b", bevel=0.05)                                   # plinth
+    k.box((4.8, 4.8, 8.2), (0, 0, 4.5), "#cbd5e1", bevel=0.08, rough=0.85)                       # shaft
+    for z in range(1, 9): k.box((4.84, 4.84, 0.07), (0, 0, 0.6 + z), "#94a3b8", bevel=0.0)       # stone courses
+    for sx in (-1, 1): k.box((0.3, 4.9, 8.2), (sx * 2.3, 0, 4.5), "#94a3b8", bevel=0.04)          # corner quoins
+    k.box((1.5, 0.3, 2.8), (0, 2.45, 1.8), "#7c2d12", bevel=0.1)                                  # door
+    k.box((1.9, 0.18, 0.3), (0, 2.5, 3.3), "#94a3b8", bevel=0.05)                                 # lintel
+    for sx in (-1, 1): k.box((0.28, 0.3, 0.14), (sx * 1.0, 2.4, 0.5), "#94a3b8", bevel=0.02)
+    k.box((5.5, 5.5, 0.5), (0, 0, 8.8), "#475569", bevel=0.06)                                    # cornice
+    k.box((5.6, 5.6, 5.6), (0, 0, 11.85), "#e2e8f0", bevel=0.08, rough=0.7)                       # clock block
+    k.box((5.7, 5.7, 0.3), (0, 0, 14.85), "#facc15", bevel=0.04, rough=0.4)                       # gold band
+    k.box((5.7, 5.7, 0.2), (0, 0, 9.15), "#facc15", bevel=0.04, rough=0.4)
+    cz, fy = 11.85, 2.8
+    k.cyl(2.35, 0.2, (0, fy, cz), "#facc15", rot=(90, 0, 0), sides=40, rough=0.35, bevel=0.03)   # bezel
+    k.cyl(2.15, 0.22, (0, fy + 0.01, cz), "#f8fafc", rot=(90, 0, 0), sides=40, bevel=0.0)        # dial
+    sect = ((90, 210, "#fde047"), (210, 330, "#3b82f6"), (330, 450, "#22c55e"))                    # day / night / Trion
+    for a0, a1, col in sect:
+        for j in range(0, 16):
+            a = a0 + (a1 - a0) * (j + 0.5) / 16
+            _radial(k, a, 0.35, 1.95, 0.34, fy + 0.13 + 0.0004 * j, col, 0, cz, th=0.03)
+    k.cyl(0.55, 0.05, (0, fy + 0.16, cz), "#f8fafc", rot=(90, 0, 0), sides=24, bevel=0.0)         # clean hub
+    for h in range(12):
+        _radial(k, h * 30, 1.72, 1.98, 0.09 if h % 3 else 0.16, fy + 0.2, "#0f172a", 0, cz, th=0.04)
+    _radial(k, 60, 0.0, 1.15, 0.14, fy + 0.26, "#0f172a", 0, cz, th=0.06)                          # hour hand
+    _radial(k, 160, 0.0, 1.7, 0.09, fy + 0.3, "#0f172a", 0, cz, th=0.06)                           # minute hand
+    k.sphere(0.16, (0, fy + 0.33, cz), "#facc15")
+    k.box((3.4, 0.2, 0.5), (0, 2.82, 14.2), "#facc15", bevel=0.05)                                 # name plate above the dial
+    k.cyl(3.7, 4.2, (0, 0, 17.1), "#0f766e", rot=(0, 0, 45), r2=0.05, sides=4, bevel=0.06)         # roof
+    k.cyl(3.9, 0.3, (0, 0, 15.1), "#115e59", rot=(0, 0, 45), sides=4, bevel=0.04)
+    k.sphere(0.34, (0, 0, 19.3), "#facc15")
+    k.cyl(0.07, 1.1, (0, 0, 19.9), "#facc15", sides=8)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            k.cyl(0.4, 1.5, (sx * 2.55, sy * 2.55, 15.9), "#0f766e", r2=0.02, sides=4, rot=(0, 0, 45), bevel=0.03)   # pinnacles
+            k.box((0.55, 0.55, 0.9), (sx * 2.55, sy * 2.55, 15.2), "#e2e8f0", bevel=0.05)
+
+
+def weather_board(k):
+    """Town weather board (faces +y): posts, navy panel with gold trim, a thermometer, a readout and three lamps (hot / cold / Pord)."""
+    for sx in (-1, 1): k.box((0.4, 0.4, 5.6), (sx * 3.0, -0.1, 2.8), "#5b3a29", bevel=0.06, rough=0.8)
+    k.box((7.2, 0.5, 4.2), (0, 0, 4.6), "#0b1b3a", bevel=0.12, rough=0.35)
+    k.box((7.4, 0.3, 0.22), (0, 0.05, 6.8), "#facc15", bevel=0.04, rough=0.35)
+    k.box((7.4, 0.3, 0.22), (0, 0.05, 2.5), "#facc15", bevel=0.04, rough=0.35)
+    for sx in (-1, 1): k.box((0.22, 0.3, 4.4), (sx * 3.7, 0.05, 4.6), "#facc15", bevel=0.04, rough=0.35)
+    k.box((6.6, 0.1, 0.8), (0, 0.3, 6.15), "#1e3a8a", bevel=0.08)                                  # header band (text sits here)
+    k.box((3.4, 0.1, 2.3), (1.45, 0.3, 4.55), "#020617", bevel=0.1)                                # screen
+    for i in range(5): k.box((2.8 - 0.25 * (i % 3), 0.06, 0.12), (1.45, 0.38, 5.3 - i * 0.4), "#fbbf24", emit=1.5, bevel=0.0)
+    k.cyl(0.2, 2.5, (-1.55, 0.35, 4.55), "#e0f2fe", sides=16, rough=0.15)                           # thermometer tube
+    k.cyl(0.11, 1.9, (-1.55, 0.4, 4.15), "#ef4444", sides=12, emit=1.2)                             # mercury
+    k.sphere(0.34, (-1.55, 0.38, 3.1), "#ef4444", emit=1.2)
+    for i in range(9): k.box((0.18 if i % 2 else 0.3, 0.05, 0.04), (-1.18, 0.4, 3.5 + i * 0.25), "#e5e7eb", bevel=0.0)
+    for x, c in ((1.9, "#ef4444"), (0.0, "#38bdf8"), (-1.9, "#a855f7")):                            # hot / cold / Pord lamps
+        k.torus(0.5, 0.06, (x, 0.34, 1.35), "#facc15", rot=(90, 0, 0), seg=28, ring=6)
+        k.sphere(0.42, (x, 0.4, 1.35), c, scale=(1, 0.5, 1), emit=2.4)
+    k.box((7.0, 0.5, 0.5), (0, 0, 1.4), "#0b1b3a", bevel=0.1, rough=0.35)                          # lamp rail
+    k.box((7.8, 0.8, 0.3), (0, 0.05, 7.1), "#1e3a8a", bevel=0.08)                                   # little roof
+    for sx in (-1, 1):
+        for z in (6.55, 2.7): k.sphere(0.09, (sx * 3.4, 0.22, z), "#e5e7eb")                        # bolts
+
+
 def cereal_bowl(k):
     k.cyl(0.65, 0.5, (0, 0, 0.25), "#60a5fa", r2=0.8, sides=24, bevel=0.04)
     k.cyl(0.72, 0.06, (0, 0, 0.47), "#fef3c7", sides=24, bevel=0.0)                     # milk
@@ -726,7 +951,7 @@ def finish_ribbon(k):
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie bread black_card document curtains park_bench teddy sneakers memory_orb memory_jar pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
-    "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl laptop wedding_arch "
+    "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl laptop cake cake_plain call_ui call_ui2 pillow trion_eye clock_tower weather_board wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "bassinet statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon").split()}
 

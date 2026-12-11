@@ -612,6 +612,8 @@ for _fi, _fr in enumerate(frames):
         if _st and _st["loc"][2] < -0.08:
             HOLE_Z[(_n, _fi + 1)] = _ground_z(_st["loc"][0], _st["loc"][1])
 bpy.app.handlers.frame_change_pre.append(_apply_frame)
+import polish  # noqa: E402  (opt-in look upgrade: --polish soft|soft_outline|toon, default off)
+polish.apply(opt("--polish", os.environ.get("POLISH", "none")), SET_NAME, rigs, frames, LOOK["name"])
 
 # linear interpolation between the per-frame keys (motion blur samples between frames)
 for ob in list(bpy.data.objects) + [cam.data]:
